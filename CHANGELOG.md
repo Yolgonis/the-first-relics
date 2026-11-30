@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.7.2
+
+- Dashboard polish: sentence-case summary labels, underline tabs, aligned fact list on Overview and Affinity, quieter attunement and personality boxes.
+
 ## v0.7.1
 
 - Relic features that repeated a feat from the campaign's sources were replaced:

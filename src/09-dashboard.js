@@ -39,6 +39,11 @@ function TFRRenderDashboardSummary(relic, data) {
   `;
 }
 
+// Dashboard bilgi satırı: etiket sütunu hizalı durur, çevirideki sondaki iki nokta atılır.
+function TFRFact(label, value) {
+  return `<dt>${String(label).replace(/\s*:\s*$/, "")}</dt><dd>${value}</dd>`;
+}
+
 function TFRRenderDashboardAttunementConsent(data) {
   const refusing = !!data.refusesAttunement;
   return `
@@ -170,12 +175,14 @@ export async function TFROpenDashboard(relicId = null, { position = null } = {})
     </nav>
 
     <section class="tfr-tab-panel active" data-panel="overview">
-      <p><strong>${TFRT("Unique Relic:")}</strong> ${TFRT("This relic exists only once in the world.")}</p>
-      <p><strong>${TFRT("Virtue:")}</strong> ${relic.virtue}</p>
-      <p><strong>${TFRT("Theme:")}</strong> ${relic.theme || ""}</p>
-      <p><strong>${TFRT("Affinity Rule:")}</strong> ${TFRT("This relic gains or loses affinity through its own virtue-specific events.")}</p>
+      <dl class="tfr-facts">
+        ${TFRFact(TFRT("Virtue:"), relic.virtue)}
+        ${TFRFact(TFRT("Theme:"), relic.theme || "")}
+        ${relic.trueName ? TFRFact(TFRT("True Name:"), data.signatureUnlocked ? relic.trueName.full : "???") : ""}
+        ${TFRFact(TFRT("Unique Relic:"), TFRT("This relic exists only once in the world."))}
+        ${TFRFact(TFRT("Affinity Rule:"), TFRT("This relic gains or loses affinity through its own virtue-specific events."))}
+      </dl>
       ${TFRRenderDashboardAttunementConsent(data)}
-      ${relic.trueName ? `<p><strong>${TFRT("True Name:")}</strong> ${data.signatureUnlocked ? relic.trueName.full : "???"}</p>` : ""}
 
       ${relic.personality ? `
         <div class="tfr-personality-box">
@@ -201,10 +208,12 @@ export async function TFROpenDashboard(relicId = null, { position = null } = {})
         <div class="tfr-affinity-bar">
           <div class="tfr-affinity-fill" style="width:${Math.clamp(data.value || 0, 0, 1000) / 10}%"></div>
         </div>
-        <p><strong>${TFRT("Mood:")}</strong> ${TFRMoodLabel(data.mood || TFRMoodFromAffinity(data.value))}</p>
-        <p><strong>${TFRT("Suggested Stage:")}</strong> ${TFRStageLabel(TFRDisplayStage(TFRStageFromAffinity(data.value), TFRSignatureUnlockedFromAffinity(data.value)))}</p>
-        <p><strong>${TFRT("Current Recorded Stage:")}</strong> ${TFRStageLabel(TFRDisplayStage(data.stage || "dormant", data.signatureUnlocked))}</p>
-        <p><strong>${TFRT("Signature:")}</strong> ${data.signatureUnlocked ? TFRT("Unlocked") : TFRT("Sealed")}</p>
+        <dl class="tfr-facts">
+          ${TFRFact(TFRT("Mood:"), TFRMoodLabel(data.mood || TFRMoodFromAffinity(data.value)))}
+          ${TFRFact(TFRT("Suggested Stage:"), TFRStageLabel(TFRDisplayStage(TFRStageFromAffinity(data.value), TFRSignatureUnlockedFromAffinity(data.value))))}
+          ${TFRFact(TFRT("Current Recorded Stage:"), TFRStageLabel(TFRDisplayStage(data.stage || "dormant", data.signatureUnlocked)))}
+          ${TFRFact(TFRT("Signature:"), data.signatureUnlocked ? TFRT("Unlocked") : TFRT("Sealed"))}
+        </dl>
       </div>
 
       <div class="tfr-delta-row">

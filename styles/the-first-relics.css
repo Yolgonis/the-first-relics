@@ -638,3 +638,142 @@
 .application .tfr-control-button {
   height: auto;
 }
+/* v0.7.2 Dashboard polish: sakin sekmeler, normal harfli etiketler, hizalı bilgi listesi */
+.tfr-dashboard-tabs {
+  --tfr-text: #ece6d6;
+  --tfr-muted: #a8a08c;
+  --tfr-faint: #7d776a;
+  --tfr-line: rgba(255, 255, 255, 0.08);
+  --tfr-accent: #d5a253;
+  --tfr-ease: cubic-bezier(0.2, 0, 0, 1);
+  color: var(--tfr-text);
+}
+
+.tfr-dashboard-tabs > h2 {
+  margin: 8px 0 12px;
+  font-size: 24px;
+  font-weight: 500;
+  border: none;
+}
+
+.tfr-dashboard-tabs .tfr-summary-grid {
+  gap: 8px;
+  margin: 0 0 16px;
+}
+
+.tfr-summary-card {
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--tfr-line);
+  border-radius: 8px;
+}
+
+.tfr-summary-card span {
+  font-size: 12px;
+  text-transform: none;
+  letter-spacing: 0;
+  opacity: 1;
+  color: var(--tfr-muted);
+}
+
+.tfr-summary-card strong {
+  margin-top: 4px;
+  font-size: 16px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.tfr-tabs-nav {
+  gap: 4px;
+  margin: 0 0 16px;
+  padding: 0;
+  border-bottom: 1px solid var(--tfr-line);
+}
+
+.tfr-dashboard-tabs .tfr-tab-button {
+  flex: 0 0 auto;
+  min-width: 0;
+  height: 36px;
+  margin-bottom: -1px;
+  padding: 0 12px;
+  font-weight: 400;
+  color: var(--tfr-muted);
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  box-shadow: none;
+  transition: color 150ms var(--tfr-ease), border-color 150ms var(--tfr-ease);
+}
+
+.tfr-dashboard-tabs .tfr-tab-button:hover {
+  color: var(--tfr-text);
+  background: none;
+  box-shadow: none;
+}
+
+.tfr-dashboard-tabs .tfr-tab-button.active {
+  font-weight: 400;
+  color: var(--tfr-text);
+  border-bottom-color: var(--tfr-accent);
+  box-shadow: none;
+}
+
+.tfr-facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px 16px;
+  margin: 0 0 16px;
+}
+
+.tfr-facts dt {
+  font-weight: 400;
+  color: var(--tfr-muted);
+}
+
+.tfr-facts dd {
+  margin: 0;
+}
+
+.tfr-dashboard-tabs .tfr-attunement-control {
+  margin-bottom: 16px;
+  border: 1px solid var(--tfr-line);
+  border-left: 2px solid #58915b;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.tfr-dashboard-tabs .tfr-attunement-control.is-refusing {
+  border-color: var(--tfr-line);
+  border-left-color: #ae4343;
+  background: rgba(174, 67, 67, 0.08);
+}
+
+.tfr-dashboard-tabs .tfr-attunement-toggle strong {
+  font-weight: 500;
+}
+
+.tfr-dashboard-tabs .tfr-personality-box,
+.tfr-dashboard-tabs .tfr-automation-box {
+  padding: 12px 16px;
+  border: 1px solid var(--tfr-line);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.tfr-dashboard-tabs .tfr-personality-box strong,
+.tfr-dashboard-tabs .tfr-automation-box strong {
+  font-weight: 500;
+  color: var(--tfr-muted);
+}
+
+.tfr-dashboard-tabs .tfr-personality-box em {
+  font-style: normal;
+  color: var(--tfr-muted);
+}
+
+.tfr-delta-row button {
+  font-variant-numeric: tabular-nums;
+}
+
+.tfr-dashboard-tabs .tfr-tab-button:focus:not(:focus-visible) { outline: none; }
