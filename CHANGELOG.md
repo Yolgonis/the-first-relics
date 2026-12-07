@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.7.3
+
+- Cloak chat automation (Fey Step and the other cloak abilities) now runs only for the active GM, so it no longer triggers twice when two GMs are connected.
+
 ## v0.7.2
 
 - Dashboard polish: sentence-case summary labels, underline tabs, aligned fact list on Overview and Affinity, quieter attunement and personality boxes.

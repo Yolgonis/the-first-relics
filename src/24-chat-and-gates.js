@@ -314,7 +314,8 @@ function TFRCloakAbilitySlotFromId(abilityId) {
 
 export function TFRRegisterFeyStepChatAutomation() {
   Hooks.on("createChatMessage", async (message, options, userId) => {
-    if (!game.user?.isGM) return;
+    // Only the active GM automates, so two connected GMs don't run it twice.
+    if (!game.users?.activeGM?.isSelf) return;
     if (message.getFlag?.(TFR_MODULE_ID, "tfrAutomationMessage")) return;
 
     const actor = TFRActorFromChatMessage(message);
