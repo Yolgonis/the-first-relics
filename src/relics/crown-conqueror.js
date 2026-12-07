@@ -33,7 +33,7 @@ export default {
       { key: "system.attributes.movement.fly", mode: upgrade, value: "30", priority: 20 },
       { key: "system.attributes.movement.hover", mode: custom, value: "true", priority: 20 },
       { key: "system.traits.dr.value", mode: add, value: "psychic", priority: 20 },
-      { key: "system.bonuses.mwak.damage", mode: add, value: "+1d8[radiant]", priority: 20 }
+      { key: "system.rolls.damage.mwak.bonus", mode: add, value: "+1d8[radiant]", priority: 20 }
     ]
   }),
   /** What the module does when an ability is used, by slot (helper effects, conditions, reminders). `mode` gives an Active Effect mode by name. */

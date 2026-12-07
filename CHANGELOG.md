@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.7.5
+
+- Relic effects now use the dnd5e 6 bonus keys (`system.rolls.attack.*.bonus`, `system.rolls.damage.*.bonus`, `system.rolls.ability.*.bonus`) instead of the deprecated `system.bonuses.*` ones, so DAE no longer logs deprecation warnings for relic bearers. Bonus values are unchanged; existing relic items are updated the next time they synchronize.
+- Requires dnd5e 6.0.0 or later.
+
 ## v0.7.4
 
 - Foundry 14: no longer reads the deprecated `CONST.ACTIVE_EFFECT_MODES` or the numeric `mode` of an effect change, so the two deprecation warnings at world load are gone. Effect data is unchanged.

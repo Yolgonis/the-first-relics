@@ -136,7 +136,7 @@ async function TFRStartCombatPassives(combat) {
         origin: veil.uuid,
         changes: [
           { key: "flags.midi-qol.advantage.attack.all", mode: TFRMode("OVERRIDE"), value: "1", priority: 20 },
-          ...["mwak", "rwak", "msak", "rsak"].map(type => ({ key: `system.bonuses.${type}.damage`, mode: TFRMode("ADD"), value: damage, priority: 20 }))
+          ...["mwak", "rwak", "msak", "rsak"].map(type => ({ key: `system.rolls.damage.${type}.bonus`, mode: TFRMode("ADD"), value: damage, priority: 20 }))
         ],
         duration: { combat: combat.id },
         flags: {

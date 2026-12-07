@@ -30,13 +30,13 @@ export default {
   /** Active Effect changes applied when an ability is used, by slot. `bonus` is the stage bonus. */
   abilityEffects: ({ bonus, add, upgrade, override, custom }) => ({
     active2: [
-      ...["mwak", "rwak", "msak", "rsak"].map(type => ({ key: `system.bonuses.${type}.attack`, mode: add, value: "+1", priority: 20 })),
-      { key: "system.bonuses.mwak.damage", mode: add, value: "+1", priority: 20 },
-      { key: "system.bonuses.rwak.damage", mode: add, value: "+1", priority: 20 }
+      ...["mwak", "rwak", "msak", "rsak"].map(type => ({ key: `system.rolls.attack.${type}.bonus`, mode: add, value: "+1", priority: 20 })),
+      { key: "system.rolls.damage.mwak.bonus", mode: add, value: "+1", priority: 20 },
+      { key: "system.rolls.damage.rwak.bonus", mode: add, value: "+1", priority: 20 }
     ],
     active4: [
       { key: "system.attributes.ac.bonus", mode: add, value: "2", priority: 20 },
-      { key: "system.bonuses.abilities.save", mode: add, value: `+${bonus}`, priority: 20 }
+      { key: "system.rolls.ability.save.bonus", mode: add, value: `+${bonus}`, priority: 20 }
     ],
     avatar: [
       { key: "system.attributes.movement.fly", mode: upgrade, value: "40", priority: 20 },
@@ -46,10 +46,10 @@ export default {
     ],
     signature: [
       { key: "system.attributes.ac.bonus", mode: add, value: "2", priority: 20 },
-      { key: "system.bonuses.abilities.save", mode: add, value: `+${bonus}`, priority: 20 },
-      { key: "system.bonuses.abilities.check", mode: add, value: `+${bonus}`, priority: 20 },
-      { key: "system.bonuses.mwak.attack", mode: add, value: "+2", priority: 20 },
-      { key: "system.bonuses.rwak.attack", mode: add, value: "+2", priority: 20 }
+      { key: "system.rolls.ability.save.bonus", mode: add, value: `+${bonus}`, priority: 20 },
+      { key: "system.rolls.ability.check.bonus", mode: add, value: `+${bonus}`, priority: 20 },
+      { key: "system.rolls.attack.mwak.bonus", mode: add, value: "+2", priority: 20 },
+      { key: "system.rolls.attack.rwak.bonus", mode: add, value: "+2", priority: 20 }
     ]
   }),
   /** What the module does when an ability is used, by slot (helper effects, conditions, reminders). `mode` gives an Active Effect mode by name. */

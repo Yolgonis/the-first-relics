@@ -31,15 +31,15 @@ export default {
   passiveTriggers: { 0: {}, 3: {} },
   /** Active Effect changes applied when an ability is used, by slot. `bonus` is the stage bonus. */
   abilityEffects: ({ bonus, add, upgrade, override, custom }) => ({
-    active2: ["mwak", "rwak", "msak", "rsak"].map(type => ({ key: `system.bonuses.${type}.damage`, mode: add, value: "+2d6[fire]", priority: 20 })),
+    active2: ["mwak", "rwak", "msak", "rsak"].map(type => ({ key: `system.rolls.damage.${type}.bonus`, mode: add, value: "+2d6[fire]", priority: 20 })),
     avatar: [
       { key: "system.attributes.movement.fly", mode: upgrade, value: "80", priority: 20 },
       { key: "system.attributes.movement.hover", mode: custom, value: "true", priority: 20 },
       { key: "system.traits.dr.value", mode: add, value: "fire", priority: 20 },
       { key: "system.traits.dr.value", mode: add, value: "cold", priority: 20 },
       { key: "system.traits.dr.value", mode: add, value: "lightning", priority: 20 },
-      { key: "system.bonuses.mwak.damage", mode: add, value: "+2d10[fire]", priority: 20 },
-      { key: "system.bonuses.rwak.damage", mode: add, value: "+2d10[fire]", priority: 20 }
+      { key: "system.rolls.damage.mwak.bonus", mode: add, value: "+2d10[fire]", priority: 20 },
+      { key: "system.rolls.damage.rwak.bonus", mode: add, value: "+2d10[fire]", priority: 20 }
     ],
     signature: [
       { key: "system.attributes.movement.fly", mode: upgrade, value: "80", priority: 20 },

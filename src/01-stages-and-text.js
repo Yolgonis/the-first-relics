@@ -75,14 +75,14 @@ export function TFRBaseChanges(stageData) {
   const b = stageData.bonus;
   return [
     { key: "system.attributes.ac.bonus", mode: TFRMode("ADD"), value: String(b), priority: 20 },
-    { key: "system.bonuses.abilities.save", mode: TFRMode("ADD"), value: `+${b}`, priority: 20 },
+    { key: "system.rolls.ability.save.bonus", mode: TFRMode("ADD"), value: `+${b}`, priority: 20 },
     { key: "system.bonuses.spell.dc", mode: TFRMode("ADD"), value: `+${b}`, priority: 20 },
-    { key: "system.bonuses.msak.attack", mode: TFRMode("ADD"), value: `+${b}`, priority: 20 },
-    { key: "system.bonuses.rsak.attack", mode: TFRMode("ADD"), value: `+${b}`, priority: 20 },
-    { key: "system.bonuses.mwak.attack", mode: TFRMode("ADD"), value: `+${b}`, priority: 20 },
-    { key: "system.bonuses.rwak.attack", mode: TFRMode("ADD"), value: `+${b}`, priority: 20 },
-    { key: "system.bonuses.mwak.damage", mode: TFRMode("ADD"), value: `+${b}`, priority: 20 },
-    { key: "system.bonuses.rwak.damage", mode: TFRMode("ADD"), value: `+${b}`, priority: 20 }
+    { key: "system.rolls.attack.msak.bonus", mode: TFRMode("ADD"), value: `+${b}`, priority: 20 },
+    { key: "system.rolls.attack.rsak.bonus", mode: TFRMode("ADD"), value: `+${b}`, priority: 20 },
+    { key: "system.rolls.attack.mwak.bonus", mode: TFRMode("ADD"), value: `+${b}`, priority: 20 },
+    { key: "system.rolls.attack.rwak.bonus", mode: TFRMode("ADD"), value: `+${b}`, priority: 20 },
+    { key: "system.rolls.damage.mwak.bonus", mode: TFRMode("ADD"), value: `+${b}`, priority: 20 },
+    { key: "system.rolls.damage.rwak.bonus", mode: TFRMode("ADD"), value: `+${b}`, priority: 20 }
   ];
 }
 
@@ -199,7 +199,7 @@ export function TFRAvatarEffect(relic) {
     changes: [
       { key: "system.attributes.movement.fly", mode: TFRMode("UPGRADE"), value: "40", priority: 20 },
       { key: "system.attributes.movement.hover", mode: TFRMode("CUSTOM"), value: "true", priority: 20 },
-      { key: "system.bonuses.abilities.save", mode: TFRMode("ADD"), value: "+1", priority: 20 }
+      { key: "system.rolls.ability.save.bonus", mode: TFRMode("ADD"), value: "+1", priority: 20 }
     ],
     duration: { seconds: 60, rounds: 10 },
     flags: { dae: { transfer: false, stackable: "noneName", specialDuration: [] } }

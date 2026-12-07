@@ -29,9 +29,9 @@ export default {
   /** Active Effect changes applied when an ability is used, by slot. `bonus` is the stage bonus. */
   abilityEffects: ({ bonus, add, upgrade, override, custom }) => ({
     active1: [
-      { key: "system.bonuses.abilities.save", mode: add, value: "+1d4", priority: 20 },
-      { key: "system.bonuses.abilities.check", mode: add, value: "+1d4", priority: 20 },
-      ...["mwak", "rwak", "msak", "rsak"].map(type => ({ key: `system.bonuses.${type}.attack`, mode: add, value: "+1d4", priority: 20 }))
+      { key: "system.rolls.ability.save.bonus", mode: add, value: "+1d4", priority: 20 },
+      { key: "system.rolls.ability.check.bonus", mode: add, value: "+1d4", priority: 20 },
+      ...["mwak", "rwak", "msak", "rsak"].map(type => ({ key: `system.rolls.attack.${type}.bonus`, mode: add, value: "+1d4", priority: 20 }))
     ],
     avatar: [
       { key: "system.attributes.movement.fly", mode: upgrade, value: "40", priority: 20 },

@@ -24,7 +24,7 @@ export default {
   },
   /** Always-on passives as Active Effects: passive index -> { changes, aura?, note? }. */
   passiveEffects: {
-    2: { changes: [["system.bonuses.mwak.damage", "ADD", "+{bonus}[radiant]"], ["system.bonuses.rwak.damage", "ADD", "+{bonus}[radiant]"]] }
+    2: { changes: [["system.rolls.damage.mwak.bonus", "ADD", "+{bonus}[radiant]"], ["system.rolls.damage.rwak.bonus", "ADD", "+{bonus}[radiant]"]] }
   },
   /** Passives run by hooks in 27-passive-triggers.js: passive index -> { note? }. */
   passiveTriggers: { 0: {}, 3: {} },
@@ -37,8 +37,8 @@ export default {
       { key: "system.traits.dr.value", mode: add, value: "bludgeoning", priority: 20 },
       { key: "system.traits.dr.value", mode: add, value: "piercing", priority: 20 },
       { key: "system.traits.dr.value", mode: add, value: "slashing", priority: 20 },
-      { key: "system.bonuses.mwak.damage", mode: add, value: "+2d8[radiant]", priority: 20 },
-      { key: "system.bonuses.rwak.damage", mode: add, value: "+2d8[radiant]", priority: 20 }
+      { key: "system.rolls.damage.mwak.bonus", mode: add, value: "+2d8[radiant]", priority: 20 },
+      { key: "system.rolls.damage.rwak.bonus", mode: add, value: "+2d8[radiant]", priority: 20 }
     ]
   }),
   /** What the module does when an ability is used, by slot (helper effects, conditions, reminders). `mode` gives an Active Effect mode by name. */

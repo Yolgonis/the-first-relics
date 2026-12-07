@@ -37,8 +37,8 @@ export default {
       { key: "system.attributes.movement.fly", mode: upgrade, value: "30", priority: 20 },
       { key: "system.attributes.movement.hover", mode: custom, value: "true", priority: 20 },
       { key: "system.attributes.senses.truesight", mode: upgrade, value: "30", priority: 20 },
-      { key: "system.bonuses.abilities.check", mode: add, value: `+${bonus}`, priority: 20 },
-      { key: "system.bonuses.abilities.save", mode: add, value: `+${bonus}`, priority: 20 }
+      { key: "system.rolls.ability.check.bonus", mode: add, value: `+${bonus}`, priority: 20 },
+      { key: "system.rolls.ability.save.bonus", mode: add, value: `+${bonus}`, priority: 20 }
     ]
   }),
   /** What the module does when an ability is used, by slot (helper effects, conditions, reminders). `mode` gives an Active Effect mode by name. */

@@ -27,7 +27,7 @@ export default {
   /** Always-on passives as Active Effects: passive index -> { changes, aura?, note? }. */
   passiveEffects: {
     // dnd5e has no unarmed-only damage bonus, so the bonus applies to all melee weapon attacks.
-    3: { changes: [["system.bonuses.mwak.damage", "ADD", "+{bonus}[force]"]], note: "meleeWeapon" }
+    3: { changes: [["system.rolls.damage.mwak.bonus", "ADD", "+{bonus}[force]"]], note: "meleeWeapon" }
   },
   /** Passives run by hooks in 27-passive-triggers.js: passive index -> { note? }. */
   passiveTriggers: { 2: {} },
@@ -37,7 +37,7 @@ export default {
     avatar: [
       { key: "system.attributes.movement.fly", mode: upgrade, value: "40", priority: 20 },
       { key: "system.attributes.movement.hover", mode: custom, value: "true", priority: 20 },
-      { key: "system.bonuses.mwak.damage", mode: add, value: "+1d10[force]", priority: 20 },
+      { key: "system.rolls.damage.mwak.bonus", mode: add, value: "+1d10[force]", priority: 20 },
       { key: "flags.the-first-relics.innerDragonFocus", mode: override, value: "true", priority: 20 }
     ],
     signature: [
