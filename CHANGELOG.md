@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.7.4
+
+- Foundry 14: no longer reads the deprecated `CONST.ACTIVE_EFFECT_MODES` or the numeric `mode` of an effect change, so the two deprecation warnings at world load are gone. Effect data is unchanged.
+
 ## v0.7.3
 
 - Cloak chat automation (Fey Step and the other cloak abilities) now runs only for the active GM, so it no longer triggers twice when two GMs are connected.

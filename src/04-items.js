@@ -12,6 +12,7 @@ import {
 import {
   TFRAttunementForStage,
   TFRBaseChanges,
+  TFRChangeType,
   TFRGetStageData,
   TFRIsFinalForm,
   TFRMode
@@ -346,7 +347,7 @@ async function TFRSyncPassiveEffects(item, relic) {
     const same = current.name === data.name
       && current.description === data.description
       // Source data: Aura Effects hides an aura's changes from its bearer when it does not apply to self.
-      && JSON.stringify((current._source?.changes ?? current.changes).map(c => [c.key, c.mode, String(c.value)])) === JSON.stringify(data.changes.map(c => [c.key, c.mode, String(c.value)]));
+      && JSON.stringify((current._source?.system?.changes ?? current._source?.changes ?? current.changes).map(c => [c.key, TFRChangeType(c), String(c.value)])) === JSON.stringify(data.changes.map(c => [c.key, TFRChangeType(c), String(c.value)]));
     if (!same) update.push({ _id: current.id, name: data.name, description: data.description, changes: data.changes, img: data.img });
   }
   const remove = [...byIndex.values()].map(effect => effect.id);

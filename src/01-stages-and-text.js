@@ -2,8 +2,21 @@ import "./00-core.js"; // keeps the original load order
 import { TFRRelicTable } from "./relics/index.js";
 import { TFRContentScoped, TFRT, TFR_FINAL_FORM_BONUS, TFR_FINAL_FORM_CHARGES } from "./00-core.js";
 
+/**
+ * Numeric change modes. Foundry 14 replaced them with string types and deprecated
+ * CONST.ACTIVE_EFFECT_MODES; it still migrates a numeric mode written into effect data.
+ */
+const TFR_CHANGE_MODES = { CUSTOM: 0, MULTIPLY: 1, ADD: 2, DOWNGRADE: 3, UPGRADE: 4, OVERRIDE: 5 };
+const TFR_CHANGE_TYPES = ["custom", "multiply", "add", "downgrade", "upgrade", "override"];
+
 export function TFRMode(name) {
-  return CONST.ACTIVE_EFFECT_MODES[name];
+  return TFR_CHANGE_MODES[name];
+}
+
+/** A change's kind as the Foundry 14 type string, whether the change carries `type` (14) or `mode` (13). */
+export function TFRChangeType(change) {
+  if (change?.type !== undefined && change?.type !== null) return String(change.type);
+  return TFR_CHANGE_TYPES[change?.mode] ?? `custom.${change?.mode}`;
 }
 
 function TFRActivityId(index) {
