@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { relics } from "./foundry-stub.mjs";
 import { TFR_ACTIVITY_SLOTS } from "../src/00-core.js";
 import { TFR_RELIC_DEFINITIONS } from "../src/relics/index.js";
+import { renderAutomationMatrix } from "../tools/automation-matrix.mjs";
+import fs from "node:fs";
 
 // One consistency pass over every relic: the definition file (src/relics/) against itself and
 // against the text in data/relics.json. A new or edited relic that breaks a rule fails here
@@ -135,4 +137,9 @@ test("avatar damage riders are well formed and the text agrees with them", () =>
     const always = definition.abilityEffects(context).avatar || [];
     assert.ok(!always.some(change => change.key.includes("rolls.damage")), `${relic.id}: the rider replaces an always-on damage bonus`);
   });
+});
+
+test("docs/AUTOMATION.md matches the definitions", () => {
+  const current = fs.readFileSync(new URL("../docs/AUTOMATION.md", import.meta.url), "utf8");
+  assert.equal(current, renderAutomationMatrix(), "run node tools/automation-matrix.mjs");
 });

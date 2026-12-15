@@ -17,7 +17,7 @@ export default {
   },
   /** Per-slot overrides on top of `abilities` that describe how each activity is automated. */
   automation: {
-    active1: { role: "teleport", note: "Native charge + range only; token movement is manual without macro." },
+    active1: { role: "teleport", note: "Spends the charge and teleports the token with the module's placement picker." },
     active2: { role: "bonus-damage", note: "Extra force damage after a weapon hit; moving Hunter's Mark is manual." },
     active3: { role: "self-protection", note: "Disadvantage on the triggering attack and the counterattack are GM-resolved." },
     active4: { role: "save-control", note: "STR save after a weapon hit; Restrained until the end of your next turn." },

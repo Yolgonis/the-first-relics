@@ -265,6 +265,8 @@ async function TFRRunRelicSmoke(relic, index, scenarios, folder) {
   for (const [passiveIndex, scenario] of Object.entries(scenarios)) {
     if (scenario.phase === "manual") row(passiveIndex, { status: "manual", detail: scenario.reason });
     else if ((scenario.needs || []).some(id => !game.modules.get(id)?.active)) row(passiveIndex, { status: "skipped", detail: `Needs ${scenario.needs.join(" and ")}.` });
+    // Using an activity needs the game canvas; with "Disable Game Canvas" on, dnd5e cannot run it.
+    else if (scenario.phase === "casts" && !globalThis.canvas?.ready) row(passiveIndex, { status: "skipped", detail: "Needs the game canvas (it is disabled or no scene is loaded)." });
     else runnable.push([passiveIndex, scenario]);
   }
   if (!runnable.length) return rows;

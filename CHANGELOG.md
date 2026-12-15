@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.11.1
+
+- The README is now a guide: a five-minute quickstart, a worked example from Dormant to Awakened, the GM's tools, what players see, backups and upgrading, and known limits, with screenshots.
+- New [automation page](docs/AUTOMATION.md) listing, relic by relic, what the module automates and what stays with the GM. It is generated from the module's own definitions.
+- The Compatibility Smoke Test now skips the checks that need the game canvas, with a reason, when the canvas is disabled, instead of reporting them as failed.
+- The manifest links to the README and changelog and records the dnd5e version the module was verified with.
+
 ## v0.11.0
 
 - Avatar damage is now added to the damage roll automatically for six relics, with its once-per-turn limit tracked in combat:
