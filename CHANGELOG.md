@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.9.2
+
+- New art and appearance text for the Bandolier of the First Slayer: the eye motif is gone, replaced by a monster hunter's kit of vials, stakes, silver specimen plates and a fang trophy.
+
 ## v0.9.1
 
 - The Gauntlet of the First Maker and the Bandolier of the First Slayer now have their own art: an icon and an image for each of the four forms.
