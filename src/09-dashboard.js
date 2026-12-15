@@ -294,13 +294,18 @@ await FirstRelics.syncAllInventoryStages()</pre>
             const newValue = Math.clamp(currentValue + Number(selectedEvent.delta || 0), 0, 1000);
             const sign = selectedEvent.delta >= 0 ? "+": "";
             const reason = noteText || `${sign}${selectedEvent.delta} [${selectedEvent.category}] ${selectedEvent.label}`;
-            await TFRSetRelicAffinity(selectedRelic, newValue, reason);
+            await TFRSetRelicAffinity(selectedRelic, newValue, reason, { deed: TFRDeedFromEvent(selectedEvent) });
           } else {
             const note = noteText || "Manual dashboard edit";
             await TFRSetRelicAffinity(selectedRelic, currentValue, note);
           }
           await TFRRefreshDashboard(app, selectedRelic);
         }
+      },
+      {
+        action: "journal",
+        label: TFRT("Bearer's Journal"),
+        callback: (event, button, app) => { globalThis.FirstRelics?.openJournal?.(field(app.element, "relic")?.value); }
       },
       { action: "close", label: TFRT("Close"), callback: (event, button, app) => app.close() }
     ]
@@ -341,6 +346,13 @@ await FirstRelics.syncAllInventoryStages()</pre>
 }
 
 
+/** An affinity event as a deed for the bearer's journal; shared unless the world setting says otherwise. */
+function TFRDeedFromEvent(event) {
+  let shared = true;
+  try { shared = !!game.settings.get("the-first-relics", "playerJournalDeeds"); } catch (error) { /* setting not registered yet */ }
+  return { label: event.label, delta: event.delta, shared };
+}
+
 export async function TFRApplyAffinityEvent(relicId, eventId, extraNote = "") {
   if (!game.user.isGM) return ui.notifications.warn(TFRT("The First Relics: GM only."));
   const relic = await TFRGetRelicById(relicId);
@@ -349,7 +361,7 @@ export async function TFRApplyAffinityEvent(relicId, eventId, extraNote = "") {
   if (!event) return ui.notifications.warn(TFRT("The First Relics: Event not found: {eventId}", { eventId: eventId }));
   const sign = event.delta >= 0 ? "+" : "";
   const reason = extraNote || `${sign}${event.delta} [${event.category}] ${event.label}`;
-  return TFRAdjustRelicAffinity(relicId, event.delta, reason);
+  return TFRAdjustRelicAffinity(relicId, event.delta, reason, { deed: TFRDeedFromEvent(event) });
 }
 
 

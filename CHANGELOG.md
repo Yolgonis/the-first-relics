@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.10.0
+
+- New **Bearer's Journal** for players. A player whose character carries a relic can open it from the relic's item sheet or the Token controls and see the relic's form and mood, a line in its voice, the dreams it has sent, the memories it has shared, and the deeds it approved or did not approve. Hidden requirements, GM notes, unrevealed dreams and memories and manual Affinity edits are never shown, and the true name stays sealed until the Final Form.
+- A GM opens the same view for any relic with **Bearer's Journal** on the Affinity Dashboard.
+- Affinity events applied from the event list are recorded as deeds for the journal. Three new world settings: journal on or off, deeds on or off, and exact Affinity numbers (off by default).
+
 ## v0.9.10
 
 - The Final Form now needs the relic's hidden requirements as well as 1000 Affinity. Before, reaching 1000 unlocked it whether or not the requirements were completed; they were only checkboxes on the dashboard. A relic at 1000 Affinity with open requirements stays Exalted, and the GM is told which requirements are left.

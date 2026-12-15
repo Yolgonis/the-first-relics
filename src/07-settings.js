@@ -55,6 +55,30 @@ export function TFRRegisterSettings() {
     default: "en",
     requiresReload: true
   });
+  game.settings.register(TFR_MODULE_ID, "playerJournal", {
+    name: TFRT("Relic journal for players"),
+    hint: TFRT("Players can open a journal for the relic their character carries: how it regards them, the dreams it has sent and the memories it has shared. Hidden requirements and your notes are never shown."),
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: true
+  });
+  game.settings.register(TFR_MODULE_ID, "playerJournalDeeds", {
+    name: TFRT("Show deeds in the relic journal"),
+    hint: TFRT("Affinity events you apply from the event list appear in the bearer's journal as deeds the relic approved or did not approve, without numbers. Manual Affinity edits never appear."),
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: true
+  });
+  game.settings.register(TFR_MODULE_ID, "playerJournalAffinity", {
+    name: TFRT("Show Affinity numbers in the relic journal"),
+    hint: TFRT("Off: the journal shows only the relic's mood. On: it also shows the exact Affinity, the next threshold, and how much each deed was worth."),
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: false
+  });
   game.settings.registerMenu("the-first-relics", "dashboard", {
     name: "Open GM Dashboard",
     label: "Open Dashboard",

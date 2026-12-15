@@ -777,3 +777,52 @@
 }
 
 .tfr-dashboard-tabs .tfr-tab-button:focus:not(:focus-visible) { outline: none; }
+
+/* Bearer's journal */
+.tfr-bearer-journal .tfr-journal-header {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+}
+
+.tfr-bearer-journal .tfr-journal-header img {
+  flex: 0 0 96px;
+  border: none;
+  border-radius: 8px;
+}
+
+.tfr-bearer-journal .tfr-journal-header h2 {
+  margin: 0 0 6px;
+  border: none;
+}
+
+.tfr-bearer-journal .tfr-journal-header p {
+  margin: 2px 0;
+}
+
+.tfr-bearer-journal h3 {
+  margin: 14px 0 6px;
+}
+
+.tfr-bearer-journal blockquote {
+  margin: 6px 0 0;
+  padding: 4px 12px;
+  border-left: 3px solid var(--tfr-line, currentColor);
+  font-style: italic;
+}
+
+.tfr-bearer-journal .tfr-journal-empty {
+  opacity: 0.7;
+}
+
+.application.tfr-bearer-journal-window .dialog-content {
+  overflow-y: auto;
+  max-height: 70vh;
+}
+
+.tfr-open-journal {
+  width: auto;
+  height: auto;
+  margin: 0 0 8px;
+  padding: 4px 10px;
+}

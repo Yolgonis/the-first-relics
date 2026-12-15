@@ -1,4 +1,4 @@
-# The First Relics v0.9.10
+# The First Relics v0.10.0
 
 The First Relics is a Foundry VTT module for dnd5e campaigns. It adds fourteen evolving legendary relics with affinity progression, staged powers, true-name unlocks, GM dashboard tools, dnd5e activities, and custom item art.
 
@@ -57,6 +57,16 @@ If you are replacing an older copy of the module, rebuild existing relic item co
 await FirstRelics.syncAllInventoryStages()
 ```
 
+## The Bearer's Journal
+
+A player whose character carries a relic can open its journal from the **Relic Journal** button on the relic's item sheet or from the book tool in the Token controls. It shows the relic's current form and mood, a line in the relic's voice, the dreams it has sent, the memories it has shared, and the deeds it approved or did not approve.
+
+The journal only shows what the relic has revealed. Hidden requirements, your notes, the lore's origin and hidden sorrow, unsent dreams, locked memories and manual Affinity edits never appear, and the true name stays sealed until the Final Form. A GM can open any relic's journal from the Affinity Dashboard (**Bearer's Journal**) and sees exactly what the bearer sees.
+
+Three world settings control it: whether players have the journal at all, whether deeds are listed, and whether exact Affinity numbers are shown (off by default).
+
+The journal controls what the interface shows. Relic progress is world data and the relic texts ship with the module, so a player who goes looking in the browser console can still read them.
+
 ## Relic Progress and Backups
 
 A relic's Affinity, timeline, requirements, dreams and memories are world data. Three things protect them:
@@ -89,7 +99,7 @@ A clean public build should report `RELEASE READY`.
 
 ## Version
 
-Current public version: `0.9.10`.
+Current public version: `0.10.0`.
 
 See `CHANGELOG.md` for the full development history.
 

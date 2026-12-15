@@ -575,6 +575,7 @@ async function TFRConfirmStageChange(relic, change, value) {
 /**
  * Sets a relic's Affinity. When that moves the relic to another form, the GM is asked first
  * (pass `{ confirm: false }` to skip); declining leaves everything unchanged and returns null.
+ * `{ deed: { label, delta, shared } }` records the change as a deed for the bearer's journal.
  * Item copies are rebuilt only when the form changes.
  */
 export async function TFRSetRelicAffinity(relicId, value, reason = "", options = {}) {
@@ -582,7 +583,7 @@ export async function TFRSetRelicAffinity(relicId, value, reason = "", options =
   return TFRWithAffinityLock(relicId, () => TFRSetRelicAffinityNow(relicId, () => value, reason, options));
 }
 
-async function TFRSetRelicAffinityNow(relicId, nextValue, reason = "", { confirm = true } = {}) {
+async function TFRSetRelicAffinityNow(relicId, nextValue, reason = "", { confirm = true, deed = null } = {}) {
   const relic = await TFRGetRelicById(relicId);
   if (!relic) return ui.notifications.warn(TFRT("The First Relics: Relic not found: {relicId}", { relicId: relicId }));
 
@@ -607,7 +608,9 @@ async function TFRSetRelicAffinityNow(relicId, nextValue, reason = "", { confirm
     data.timeline.push({
       time: Date.now(),
       value: data.value,
-      reason: `${reason}; stage ${previousStage} → ${data.stage}`
+      reason: `${reason}; stage ${previousStage} → ${data.stage}`,
+      // A deed is an affinity event in words a player may read; `shared` puts it in the bearer's journal.
+      ...(deed ? { deed: String(deed.label || ""), delta: Number(deed.delta) || 0, shared: !!deed.shared } : {})
     });
   }
 
