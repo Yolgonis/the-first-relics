@@ -1,5 +1,18 @@
 # Changelog
 
+## v0.11.0
+
+- Avatar damage is now added to the damage roll automatically for six relics, with its once-per-turn limit tracked in combat:
+  - Girdle of the Unbroken: barbarian level as force damage on a melee weapon hit.
+  - Chains of the Patron: warlock level as necrotic damage on a warlock spell or Eldritch Blast (pact weapons stay GM-resolved).
+  - Aegis of the Dawn: 2d8 radiant on a weapon hit. This replaces an effect that added the dice to every melee hit and never to ranged ones.
+  - Blood of the First Dragon: 2d10 on any damage roll, as fire (change the type on the roll for cold or lightning). This replaces an effect that only applied to melee weapon attacks.
+  - Gauntlet of the First Maker: artificer level as force damage on an attack or Artificer spell, once on each of your own turns.
+  - Bandolier of the First Slayer: 1d8 psychic on a weapon hit, once on each of your own turns.
+- The rider works without Midi-QOL or DAE. Outside combat there are no turns, so it is added to every qualifying roll.
+- Three abilities that reroll your own failed save now roll it for you: Refuse the Fall (asks which of Strength, Constitution or Wisdom failed), Pay the Difference (asks which save; the necrotic cost is still applied by hand) and Brace Against the Dark (rolls the Intelligence save). The normal roll dialog opens, so advantage can be chosen there.
+- The Compatibility Smoke Test now also checks every avatar damage rider.
+
 ## v0.10.1
 
 - New **Quick Affinity Award** window (Alt+R, or the bolt tool in the Token controls). It opens on the relic carried by the selected token, filters that relic's affinity events as you type, and applies one with a click; a custom amount with a note works too.

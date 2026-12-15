@@ -1,5 +1,6 @@
 import "./25-hooks.js"; // keeps the original load order
 import { TFRNotifyWarn, TFRT, TFR_MODULE_ID } from "./00-core.js";
+import { TFR_RELIC_DEFINITIONS } from "./relics/index.js";
 import { TFRGetStageData, TFRMode } from "./01-stages-and-text.js";
 import { TFRRelicFeaturesAreBlocked } from "./02-attunement.js";
 import {
@@ -595,6 +596,91 @@ export function TFRAddBorrowedPower(config) {
   if (turn && chains.isOwner) chains.setFlag(TFR_MODULE_ID, "borrowedPowerTurn", turn).catch(error => console.warn("The First Relics | Could not record Borrowed Power.", error));
 }
 
+// ---- Avatar damage riders: extra damage while a relic's avatar is active ----
+// A relic's definition file describes its rider in `avatarRider`:
+//   on     which damage rolls qualify: "weapon", "melee-weapon", "warlock", "any",
+//          or "attack-or-class-spell" (with `classSpell`)
+//   limit  "turn" (once per turn) or "own-turn" (once on each of the bearer's own turns)
+//   level  a class identifier: the extra damage equals the bearer's levels in that class
+//   dice   or a dice formula such as "2d8"
+//   type   the damage type
+// The rider is added to the damage roll, which a player only makes after a hit. Outside combat
+// there are no turns, so it applies to every qualifying roll.
+
+/** The actor's active avatar effect for a relic, or null. */
+export function TFRActiveAvatarEffect(actor, relicId) {
+  const item = actor?.items?.find?.(candidate => candidate.getFlag?.(TFR_MODULE_ID, "relicId") === relicId);
+  const avatarName = TFR_RELIC_DEFINITIONS[relicId]?.abilities?.avatar?.name;
+  if (!item || !avatarName) return null;
+  const effects = actor.effects?.contents || actor.effects || [];
+  return effects.find(effect => {
+    if (effect.disabled || effect.isSuppressed) return false;
+    const flags = effect.flags?.[TFR_MODULE_ID] || {};
+    if (flags.relicId === relicId && flags.slot === "avatar") return true;
+    // The helper effect made by the module's own ability runtime carries no flags, only its name.
+    const name = String(effect.name || "");
+    return name.startsWith(avatarName) && name.endsWith(item.name);
+  }) || null;
+}
+
+/** What kind of damage roll an activity makes, as far as the riders care. */
+export function TFRDamageRollKind(activity) {
+  const item = activity?.item;
+  const action = String(activity?.actionType || "");
+  const classification = activity?.attack?.type?.classification;
+  const isAttack = activity?.type === "attack";
+  const weapon = isAttack && (["mwak", "rwak"].includes(action) || ["weapon", "unarmed"].includes(classification) || item?.type === "weapon");
+  const melee = weapon && (action === "mwak" || activity?.attack?.type?.value === "melee");
+  return {
+    heal: activity?.type === "heal",
+    attack: isAttack,
+    weapon,
+    melee,
+    spellClass: item?.type === "spell" ? TFRSpellSourceClass(item) : "",
+    eldritchBlast: item?.system?.identifier === "eldritch-blast"
+  };
+}
+
+/** Whether a rider applies to this kind of damage roll. */
+export function TFRAvatarRiderApplies(rider, kind) {
+  if (!rider || !kind || kind.heal) return false;
+  switch (rider.on) {
+    case "any": return true;
+    case "weapon": return kind.weapon;
+    case "melee-weapon": return kind.melee;
+    case "warlock": return kind.spellClass === "warlock" || kind.eldritchBlast;
+    case "attack-or-class-spell": return kind.attack || (!!rider.classSpell && kind.spellClass === rider.classSpell);
+    default: return false;
+  }
+}
+
+/** The damage part a rider adds for this actor, such as "2d8[radiant]" or "5[force]"; "" when it adds nothing. */
+export function TFRAvatarRiderPart(rider, actor) {
+  const amount = rider.level ? Number(actor?.classes?.[rider.level]?.system?.levels) || 0 : rider.dice;
+  return amount ? `${amount}[${rider.type}]` : "";
+}
+
+export function TFRAddAvatarRider(config) {
+  const activity = config?.subject;
+  const actor = activity?.actor;
+  const roll = config?.rolls?.[0];
+  if (!actor || !roll?.parts) return;
+  const kind = TFRDamageRollKind(activity);
+  for (const [relicId, definition] of Object.entries(TFR_RELIC_DEFINITIONS)) {
+    const rider = definition.avatarRider;
+    if (!rider || !TFRAvatarRiderApplies(rider, kind) || !TFRActiveAvatarEffect(actor, relicId)) continue;
+    const relic = actor.items.find(candidate => candidate.getFlag?.(TFR_MODULE_ID, "relicId") === relicId);
+    const combat = TFRActorCombat(actor);
+    if (rider.limit === "own-turn" && combat && combat.combatant?.actor !== actor) continue;
+    const turn = TFRCombatTurnKey(actor);
+    if (turn && relic.getFlag(TFR_MODULE_ID, "avatarRiderTurn") === turn) continue;
+    const part = TFRAvatarRiderPart(rider, actor);
+    if (!part) continue;
+    roll.parts.push(part);
+    if (turn && relic.isOwner) relic.setFlag(TFR_MODULE_ID, "avatarRiderTurn", turn).catch(error => console.warn("The First Relics | Could not record an avatar damage rider.", error));
+  }
+}
+
 /** Diagnostic: the state of every relic passive on an actor (unlocked, active, used this rest). */
 export function TFRPassiveStatus(actorOrId) {
   const actor = TFRResolveActor(actorOrId);
@@ -665,6 +751,7 @@ export function TFRRegisterPassiveTriggers() {
   Hooks.on("dnd5e.preCalculateDamage", TFRReduceRagingDamage);
   Hooks.on("dnd5e.applyDamage", TFRMarkWillBeforeWound);
   Hooks.on("dnd5e.preRollDamageV2", TFRAddSpellDamagePassive);
+  Hooks.on("dnd5e.preRollDamageV2", TFRAddAvatarRider);
   Hooks.on("dnd5e.preRollDamageV2", TFRAddCrownedSmite);
   Hooks.on("dnd5e.preRollDamageV2", TFRAddDeepenedShadows);
   Hooks.on("dnd5e.preCalculateDamage", TFRReduceUmbralShroudDamage);

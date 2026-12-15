@@ -20,9 +20,11 @@ export default {
     active1: { role: "resource-recovery", note: "Regains one expended use of Innate Sorcery." },
     active2: { role: "self-buff", effect: true, note: "Extra 2d6 fire damage on weapon and spell attacks." },
     active3: { role: "resource-recovery", note: "Regains relic bonus + 2 Sorcery Points." },
-    avatar: { role: "self-buff", effect: true, note: "Flight, hover, resistances and extra damage; the Metamagic discount is GM-resolved." },
+    avatar: { role: "self-buff", effect: true, note: "Flight, hover and resistances; the once-per-turn 2d10 is added to damage rolls as fire (change the type on the roll for cold or lightning). The Metamagic discount is GM-resolved." },
     signature: { role: "self-buff", effect: true, note: "Regains all Sorcery Points; resistance to all damage and a 19-20 critical range; advantage and exhaustion are GM-resolved." }
   },
+  /** Extra damage while the avatar is active, added to the bearer's damage rolls (see TFRAddAvatarRider). */
+  avatarRider: { on: "any", limit: "turn", dice: "2d10", type: "fire" },
   /** Always-on passives as Active Effects: passive index -> { changes, aura?, note? }. */
   passiveEffects: {
     1: { changes: [["system.traits.dr.value", "ADD", "fire"], ["system.abilities.con.bonuses.save", "ADD", "+{bonus}"]] }
@@ -38,8 +40,6 @@ export default {
       { key: "system.traits.dr.value", mode: add, value: "fire", priority: 20 },
       { key: "system.traits.dr.value", mode: add, value: "cold", priority: 20 },
       { key: "system.traits.dr.value", mode: add, value: "lightning", priority: 20 },
-      { key: "system.rolls.damage.mwak.bonus", mode: add, value: "+2d10[fire]", priority: 20 },
-      { key: "system.rolls.damage.rwak.bonus", mode: add, value: "+2d10[fire]", priority: 20 }
     ],
     signature: [
       { key: "system.attributes.movement.fly", mode: upgrade, value: "80", priority: 20 },

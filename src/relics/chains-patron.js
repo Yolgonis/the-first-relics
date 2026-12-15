@@ -20,10 +20,12 @@ export default {
     active1: { role: "concentration-save", note: "Keep concentration on a warlock spell; GM-resolved." },
     active2: { role: "bonus-damage", note: "Extra necrotic damage." },
     active3: { role: "save-control", note: "STR save; apply Restrained if Midi does not." },
-    active4: { role: "saving-reroll-cost", note: "Take necrotic self-cost to reroll save." },
-    avatar: { role: "self-buff", effect: true, note: "Pact avatar effect/reminder." },
+    active4: { role: "saving-reroll-cost", note: "Asks which save failed and rolls it again; the necrotic cost is applied by hand." },
+    avatar: { role: "self-buff", effect: true, note: "Flight, hover and necrotic resistance; the once-per-turn necrotic damage is added to warlock spell and Eldritch Blast damage rolls (pact weapons are GM-resolved)." },
     signature: { role: "save-control-signature", note: "CHA save against Price of Eternity." }
   },
+  /** Extra damage while the avatar is active, added to the bearer's damage rolls (see TFRAddAvatarRider). */
+  avatarRider: { on: "warlock", limit: "turn", level: "warlock", type: "necrotic" },
   /** Always-on passives as Active Effects: passive index -> { changes, aura?, note? }. */
   passiveEffects: {
     3: { changes: [["system.traits.ci.value", "ADD", "charmed"], ["system.traits.ci.value", "ADD", "frightened"], ["system.bonuses.spell.dc", "ADD", "+1"]] }
@@ -42,7 +44,7 @@ export default {
   runtime: ({ mode }) => ({
     active1: { note: "Unbroken Pact is manual: you keep concentration on the warlock spell instead of losing it." },
     active3: { condition: "restrained", targetName: "Restrained — Chain of Binding", rounds: 1, seconds: 6 },
-    active4: { note: "Pay the Difference is manual: take the approved necrotic cost, then reroll the failed saving throw." },
+    active4: { rerollSave: { abilities: ["str", "dex", "con", "int", "wis", "cha"] }, note: "Take necrotic damage equal to your warlock level first." },
     avatar: { selfEffect: true },
     signature: { condition: "restrained", targetName: "Restrained — Price of Eternity", extraTargetChanges: [{ key: "flags.the-first-relics.teleportBlocked", mode: mode("OVERRIDE"), value: "true", priority: 20 }, { key: "flags.the-first-relics.invisibilityBlocked", mode: mode("OVERRIDE"), value: "true", priority: 20 }], rounds: 10, seconds: 60 }
   })

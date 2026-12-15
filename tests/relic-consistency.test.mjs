@@ -117,3 +117,22 @@ test("moods, dreams and the signature ceremony follow the affinity scale", () =>
     for (const [kind, lines] of Object.entries(relic.quotes)) assert.ok(lines.length >= 3 && lines.every(line => line.trim()), `${relic.id}: quotes.${kind}`);
   });
 });
+
+test("avatar damage riders are well formed and the text agrees with them", () => {
+  each((relic, definition) => {
+    const rider = definition.avatarRider;
+    if (!rider) return;
+    assert.ok(["any", "weapon", "melee-weapon", "warlock", "attack-or-class-spell"].includes(rider.on), `${relic.id}: on ${rider.on}`);
+    assert.ok(["turn", "own-turn"].includes(rider.limit), `${relic.id}: limit ${rider.limit}`);
+    assert.ok(DAMAGE_TYPES.includes(rider.type), `${relic.id}: type ${rider.type}`);
+    assert.ok(!!rider.level !== !!rider.dice, `${relic.id}: either a class level or dice`);
+    if (rider.dice) assert.match(rider.dice, /^\d+d(4|6|8|10|12)$/, `${relic.id}: dice ${rider.dice}`);
+    if (rider.on === "attack-or-class-spell") assert.ok(rider.classSpell, `${relic.id}: classSpell`);
+    const text = plain(relic.features.avatar).toLowerCase();
+    assert.ok(text.includes(rider.type), `${relic.id}: the avatar text names ${rider.type} damage`);
+    assert.ok(text.includes(rider.dice || `${rider.level} level`), `${relic.id}: the avatar text states the amount`);
+    assert.match(text, rider.limit === "own-turn" ? /once on each of your turns/ : /once per turn/, `${relic.id}: the avatar text states the limit`);
+    const always = definition.abilityEffects(context).avatar || [];
+    assert.ok(!always.some(change => change.key.includes("rolls.damage")), `${relic.id}: the rider replaces an always-on damage bonus`);
+  });
+});

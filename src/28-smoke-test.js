@@ -2,7 +2,9 @@ import "./27-passive-triggers.js"; // keeps the original load order
 import { TFRLoadRelics, TFRNotifyWarn, TFRT, TFR_MODULE_ID, TFR_VERSION } from "./00-core.js";
 import { TFRBuildItem, TFRPassiveName, TFR_PASSIVE_TRIGGERS } from "./04-items.js";
 import { TFREscapeHtml } from "./08-affinity-events.js";
+import { TFRAvatarRiderPart } from "./27-passive-triggers.js";
 import { TFRCheckDnd5eContract } from "./dnd5e-contract.js";
+import { TFR_RELIC_DEFINITIONS } from "./relics/index.js";
 
 // Live compatibility smoke test.
 //
@@ -342,6 +344,66 @@ async function TFRRunRelicSmoke(relic, index, scenarios, folder) {
   return rows;
 }
 
+/** The item whose damage roll a rider should attach to. */
+function TFRAvatarRiderSource(rider) {
+  if (rider.on === "weapon" || rider.on === "melee-weapon") {
+    const id = "tfrsmkweapon0000";
+    return {
+      name: "Smoke weapon",
+      type: "weapon",
+      system: {
+        type: { value: "simpleM" },
+        damage: { base: { number: 1, denomination: 6, types: ["slashing"] } },
+        activities: { [id]: { _id: id, type: "attack", name: "Smoke attack", attack: { type: { value: "melee", classification: "weapon" } }, damage: { includeBase: true, parts: [] } } }
+      }
+    };
+  }
+  if (rider.on === "warlock") return rollItem("eldritchblast", { identifier: "eldritch-blast", level: 0 });
+  if (rider.on === "attack-or-class-spell") return rollItem("classspell", { sourceItem: `class:${rider.classSpell}` });
+  return rollItem("anydamage");
+}
+
+/** Checks a relic's avatar damage rider: with the avatar effect on a test character, a qualifying damage roll gains it. */
+async function TFRRunAvatarRiderSmoke(relic, index, folder) {
+  const rider = TFR_RELIC_DEFINITIONS[relic.id]?.avatarRider;
+  if (!rider) return [];
+  const result = outcome => [{ relic: relic.name, passive: "Avatar damage rider", ...outcome }];
+  try {
+    const actor = await Actor.create({
+      name: `TFR Smoke — ${relic.name} (avatar)`,
+      type: "character",
+      folder: folder.id,
+      flags: { [TFR_MODULE_ID]: { smokeTest: true } }
+    }, { renderSheet: false });
+    const relicData = TFRBuildItem(relic, "exalted", index, false);
+    relicData.system.equipped = true;
+    relicData.system.attuned = true;
+    const source = TFRAvatarRiderSource(rider);
+    const items = [relicData, source];
+    if (rider.level) items.unshift({ name: `Smoke class (${rider.level})`, type: "class", system: { identifier: rider.level, levels: 5 } });
+    await actor.createEmbeddedDocuments("Item", items, { renderSheet: false });
+
+    const activity = actor.items.getName(source.name).system.activities.contents[0];
+    const formula = async () => ((await activity.rollDamage({}, { configure: false }, { create: false })) || []).map(roll => roll.formula).join(" ; ");
+    const part = TFRAvatarRiderPart(rider, actor);
+    if (!part) return result(failed("the rider has no amount for the test character"));
+    const before = await formula();
+    if (before.includes(part)) return result(failed(`"${part}" was added without the avatar: ${before}`));
+
+    const item = actor.items.find(candidate => candidate.getFlag(TFR_MODULE_ID, "relicId") === relic.id);
+    const avatar = item.effects.find(effect => effect.getFlag(TFR_MODULE_ID, "slot") === "avatar");
+    if (!avatar) return result(failed("the relic item has no avatar effect to apply"));
+    const data = avatar.toObject();
+    delete data._id;
+    Object.assign(data, { disabled: false, transfer: false, origin: item.uuid });
+    await actor.createEmbeddedDocuments("ActiveEffect", [data]);
+    const after = await formula();
+    return result(after.includes(part) ? passed(`formula: ${before} → ${after}`) : failed(`with the avatar active the formula was "${after}", expected it to include ${part}`));
+  } catch (error) {
+    return result(failed(`threw: ${error?.message || error}`));
+  }
+}
+
 function TFRSmokeReportHtml(result) {
   const colour = { passed: "#2e7d32", failed: "#c62828", skipped: "#6d6d6d", manual: "#8d6e00" };
   const line = entry => `<tr><td>${TFREscapeHtml(entry.relic)}</td><td>${TFREscapeHtml(entry.passive)}</td><td style="color:${colour[entry.status]};font-weight:bold">${entry.status}</td><td>${TFREscapeHtml(entry.detail || "")}</td></tr>`;
@@ -396,9 +458,10 @@ export async function TFRRunSmokeTest({ only = null, confirm = true, report = tr
     const folder = await Folder.create({ name: SMOKE_FOLDER, type: "Actor" });
     const relics = await TFRLoadRelics();
     for (const [index, relic] of relics.entries()) {
+      if (only && !only.includes(relic.id)) continue;
       const scenarios = TFR_SMOKE_SCENARIOS[relic.id];
-      if (!scenarios || (only && !only.includes(relic.id))) continue;
-      rows.push(...await TFRRunRelicSmoke(relic, index + 1, scenarios, folder));
+      if (scenarios) rows.push(...await TFRRunRelicSmoke(relic, index + 1, scenarios, folder));
+      rows.push(...await TFRRunAvatarRiderSmoke(relic, index + 1, folder));
     }
   } catch (error) {
     rows.push({ relic: "(run)", passive: "(run)", status: "failed", detail: `The smoke test stopped: ${error?.message || error}` });

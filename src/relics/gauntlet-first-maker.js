@@ -21,9 +21,11 @@ export default {
     active2: { role: "feature-free-use", note: "Flash of Genius without a use; GM-resolved." },
     active3: { role: "item-recharge", note: "A replicated magic item regains two charges; GM-resolved." },
     active4: { role: "save-control", note: "STR save; 8d6 force (half on a success) and Restrained on a failure." },
-    avatar: { role: "self-buff", effect: true, note: "Flight, hover and force resistance; the damage rider and ally temporary hit points are GM-resolved." },
+    avatar: { role: "self-buff", effect: true, note: "Flight, hover and force resistance; the force damage is added once on each of your turns to an attack or Artificer spell damage roll. Ally temporary hit points are GM-resolved." },
     signature: { role: "self-state", note: "Free Overclock once per round; GM-resolved." }
   },
+  /** Extra damage while the avatar is active, added to the bearer's damage rolls (see TFRAddAvatarRider). */
+  avatarRider: { on: "attack-or-class-spell", classSpell: "artificer", limit: "own-turn", level: "artificer", type: "force" },
   /** Always-on passives as Active Effects: passive index -> { changes, aura?, note? }. */
   passiveEffects: {},
   /** Passives run by hooks in 27-passive-triggers.js: passive index -> { note? }. */
@@ -42,7 +44,7 @@ export default {
     active2: { note: "Overclock is manual: use Flash of Genius without expending a use. A roll can benefit from Overclock or Flash of Genius only once." },
     active3: { note: "Reforge is manual: a magic item you created with Replicate Magic Item regains two expended charges, up to its maximum." },
     active4: { condition: "restrained", targetName: "Restrained — Arcane Vise", rounds: 1, seconds: 6 },
-    avatar: { selfEffect: true, note: "Once on each of your turns, one target you hit or damage with an Artificer spell takes extra force damage equal to your Artificer level." },
+    avatar: { selfEffect: true },
     signature: { note: "The Final Design is manual: for 1 minute, once per round you can use Overclock without spending charges or your Reaction." }
   })
 };

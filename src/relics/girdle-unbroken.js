@@ -21,11 +21,13 @@ export default {
   automation: {
     active1: { role: "rage-start", note: "Enter Rage without a bonus action (spend a Rage use) and move half your speed; GM-resolved." },
     active2: { role: "bonus-damage", note: "Extra force damage after a melee hit." },
-    active3: { role: "saving-reroll", note: "Reroll failed STR/CON/WIS save." },
+    active3: { role: "saving-reroll", note: "Asks which save failed and rolls it again." },
     active4: { role: "save-control", note: "STR save; Prone, and a flying target falls. The leap is moved manually." },
-    avatar: { role: "self-buff", effect: true, note: "Unbroken avatar effect/reminder." },
+    avatar: { role: "self-buff", effect: true, note: "Flight, hover and prone immunity; the once-per-turn force damage is added to melee weapon damage rolls." },
     signature: { role: "death-ward-state", note: "1 HP refusal state." }
   },
+  /** Extra damage while the avatar is active, added to the bearer's damage rolls (see TFRAddAvatarRider). */
+  avatarRider: { on: "melee-weapon", limit: "turn", level: "barbarian", type: "force" },
   /** Always-on passives as Active Effects: passive index -> { changes, aura?, note? }. */
   passiveEffects: {
     3: { changes: [["system.scale.barbarian.rage-damage.value", "ADD", "{bonus}"]] }
@@ -48,7 +50,7 @@ export default {
   /** What the module does when an ability is used, by slot (helper effects, conditions, reminders). `mode` gives an Active Effect mode by name. */
   runtime: ({ mode }) => ({
     active1: { note: "Primal Surge is manual: enter your Rage without taking a bonus action (it still spends a use of Rage), then move up to half your speed." },
-    active3: { note: "Refuse the Fall is manual: reroll the failed Strength, Constitution, or Wisdom save and use the new result." },
+    active3: { rerollSave: { abilities: ["str", "con", "wis"] } },
     active4: { condition: "prone", targetName: "Prone — Earthshaker Leap", rounds: 1, seconds: 6, note: "Earthshaker Leap: move your token next to the target first; a flying target that fails also falls." },
     avatar: { selfEffect: true },
     signature: { selfEffect: true }

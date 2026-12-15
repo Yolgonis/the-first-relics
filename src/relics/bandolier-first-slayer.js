@@ -21,11 +21,13 @@ export default {
   automation: {
     active1: { role: "bonus-damage", note: "Extra psychic damage on the marked hit against a studied creature; advantage and ignoring resistance are GM-resolved." },
     active2: { role: "extra-reaction", note: "One additional Studied Response; GM-resolved." },
-    active3: { role: "saving-reroll", note: "Reroll a failed save as an Intelligence save; GM-resolved." },
+    active3: { role: "saving-reroll", note: "Rolls the Intelligence save; Advantage against a studied creature is chosen on the roll." },
     active4: { role: "save-control", note: "WIS save; Frightened and no Reactions on a failure." },
-    avatar: { role: "self-buff", effect: true, note: "Flight, hover and psychic resistance; the damage rider and the additional Studied Response are GM-resolved." },
+    avatar: { role: "self-buff", effect: true, note: "Flight, hover and psychic resistance; the 1d8 psychic is added once on each of your turns to a weapon damage roll. The additional Studied Response is GM-resolved." },
     signature: { role: "target-state", note: "Named creature; GM-resolved." }
   },
+  /** Extra damage while the avatar is active, added to the bearer's damage rolls (see TFRAddAvatarRider). */
+  avatarRider: { on: "weapon", limit: "own-turn", dice: "1d8", type: "psychic" },
   /** Always-on passives as Active Effects: passive index -> { changes, aura?, note? }. */
   passiveEffects: {
     0: { changes: [["system.attributes.init.bonus", "ADD", "+{bonus}"]], note: "initiativeOnly" }
@@ -44,9 +46,9 @@ export default {
   runtime: ({ mode }) => ({
     active1: { note: "Mark the Weakness: your next weapon attack against the target before the end of your next turn has Advantage. Against a studied creature it also ignores Resistance, and the rolled psychic damage applies only if that attack hits." },
     active2: { note: "Second Response is manual: make one additional Studied Response before the start of your next turn without spending your Reaction. Only one relic-granted Studied Response per round; it cannot trigger Slayer's Aid." },
-    active3: { note: "Brace Against the Dark is manual: reroll the failed save as an Intelligence saving throw, with Advantage if a studied creature caused it." },
+    active3: { rerollSave: { abilities: ["int"] }, note: "Roll with Advantage if a studied creature caused the save." },
     active4: { condition: "frightened", targetName: "Frightened — Killing Ground", rounds: 1, seconds: 6, note: "A creature that fails also cannot take Reactions until the end of your next turn, even if it is immune to Frightened." },
-    avatar: { selfEffect: true, note: "Every hostile creature counts as studied. Once on each of your turns a weapon hit deals an extra 1d8 psychic damage, and once per round you can make one additional Studied Response." },
+    avatar: { selfEffect: true, note: "Every hostile creature counts as studied, and once per round you can make one additional Studied Response." },
     signature: { note: "Name the Beast is manual: for 1 minute the named creature is studied, cannot regain hit points, and your weapon attacks against it have Advantage and ignore Resistance. Once per round, reduce damage it deals to you or an ally within 60 feet by your Monster Hunter level." }
   })
 };

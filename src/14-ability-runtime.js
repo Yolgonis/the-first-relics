@@ -238,6 +238,29 @@ async function TFRExecuteRelicTeleport({ token = null, actor = null, relicId, sl
   return { ok: true, relic: relic.name, activity: def.name, actor: actor.name, distance: Number(distance.toFixed(2)) };
 }
 
+/**
+ * Rolls a saving throw again for an ability that rerolls a failed save. With more than one
+ * possible save, asks which one failed. The dnd5e roll dialog still opens, so advantage or a
+ * situational bonus can be set there. Returns the ability rolled, or null if cancelled.
+ */
+export async function TFRAssistedSaveReroll(actor, { abilities = [] } = {}, label = "Relic ability") {
+  const names = { str: "Strength", dex: "Dexterity", con: "Constitution", int: "Intelligence", wis: "Wisdom", cha: "Charisma" };
+  const choices = abilities.filter(ability => names[ability]);
+  if (!actor || !choices.length) return null;
+  let ability = choices[0];
+  if (choices.length > 1) {
+    ability = await foundry.applications.api.DialogV2.wait({
+      window: { title: TFRT("{label}: which save failed?", { label }) },
+      content: `<p>${TFRT("{actorName} rolls that saving throw again and must use the new result.", { actorName: actor.name })}</p>`,
+      buttons: choices.map((choice, index) => ({ action: choice, label: CONFIG.DND5E?.abilities?.[choice]?.label || names[choice], default: index === 0 })),
+      rejectClose: false
+    });
+    if (!ability || !choices.includes(ability)) return null;
+  }
+  await actor.rollSavingThrow({ ability }, {}, { data: { flavor: TFRT("{label}: saving throw reroll", { label }) } });
+  return ability;
+}
+
 async function TFRApplyRelicAbilityRuntime(actor, relicId, slot, options = {}) {
   if (!actor || !relicId || !slot) return null;
   const relics = await TFRLoadRelics();
@@ -288,6 +311,7 @@ async function TFRApplyRelicAbilityRuntime(actor, relicId, slot, options = {}) {
   if (spec.removeTarget?.length) { if (!targetActor) ui.notifications.warn(TFRT("{value}: target a creature to run cleanup helper.", { value: def?.name || "Relic ability" })); else { await TFRRemoveActorConditions(targetActor, spec.removeTarget); applied = true; } }
   if (spec.tempHp) { const bonus = TFRRelicStageBonusFromItem(relic, item); let amount = 0; if (spec.tempHp === "level+bonus") amount = TFRActorTotalLevel(actor) + bonus; else if (spec.tempHp === "10+bonus") amount = 10 + bonus; else amount = Number(spec.tempHp) || 0; if (amount > 0) { await TFRApplyTempHp(actor, amount, def?.name || "Relic Temp HP"); applied = true; } }
   if (spec.itemUses) { const raw = spec.itemUses.amount; const amount = raw === "all" ? "all" : raw === "bonus+2" ? TFRRelicStageBonusFromItem(relic, item) + 2 : raw === "bonus" ? TFRRelicStageBonusFromItem(relic, item) : Number(raw) || 0; await TFRRegainFeatureUses(actor, TFRPickFeatureIdentifier(actor, spec.itemUses.identifier), amount, def?.name || "Feature Uses"); applied = true; }
+  if (spec.rerollSave) { await TFRAssistedSaveReroll(actor, spec.rerollSave, def?.name || "Relic ability"); applied = true; }
   if (spec.spellSlot) { await TFRRegainSpellSlot(actor, spec.spellSlot === "bonus" ? TFRRelicStageBonusFromItem(relic, item) : Number(spec.spellSlot) || 1, def?.name || "Spell Slot"); applied = true; }
   if (spec.focus) { const amount = spec.focus === "all" ? "all" : spec.focus === "bonus+1" ? TFRRelicStageBonusFromItem(relic, item) + 1 : Number(spec.focus) || 0; await TFRRegainFocus(actor, amount, def?.name || "Focus Points"); applied = true; }
 

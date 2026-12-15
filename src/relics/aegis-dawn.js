@@ -20,8 +20,10 @@ export default {
     active1: { role: "resource-recovery", note: "Regains a Superiority Die or Psionic Energy die, or a use of Second Wind." },
     active3: { role: "resource-recovery", note: "Regains one expended use of Action Surge." },
     active4: { role: "bonus-damage", note: "Extra radiant damage after a weapon hit; blinding a fiend or undead is GM-resolved." },
-    avatar: { role: "self-buff", effect: true, note: "Flight, hover, resistances and radiant damage; the second Weapon Mastery property is GM-resolved." }
+    avatar: { role: "self-buff", effect: true, note: "Flight, hover and resistances; the once-per-turn radiant damage is added to weapon damage rolls. The second Weapon Mastery property is GM-resolved." }
   },
+  /** Extra damage while the avatar is active, added to the bearer's damage rolls (see TFRAddAvatarRider). */
+  avatarRider: { on: "weapon", limit: "turn", dice: "2d8", type: "radiant" },
   /** Always-on passives as Active Effects: passive index -> { changes, aura?, note? }. */
   passiveEffects: {
     2: { changes: [["system.rolls.damage.mwak.bonus", "ADD", "+{bonus}[radiant]"], ["system.rolls.damage.rwak.bonus", "ADD", "+{bonus}[radiant]"]] }
@@ -37,8 +39,6 @@ export default {
       { key: "system.traits.dr.value", mode: add, value: "bludgeoning", priority: 20 },
       { key: "system.traits.dr.value", mode: add, value: "piercing", priority: 20 },
       { key: "system.traits.dr.value", mode: add, value: "slashing", priority: 20 },
-      { key: "system.rolls.damage.mwak.bonus", mode: add, value: "+2d8[radiant]", priority: 20 },
-      { key: "system.rolls.damage.rwak.bonus", mode: add, value: "+2d8[radiant]", priority: 20 }
     ]
   }),
   /** What the module does when an ability is used, by slot (helper effects, conditions, reminders). `mode` gives an Active Effect mode by name. */
