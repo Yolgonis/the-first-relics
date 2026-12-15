@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.9.1
+
+- The Gauntlet of the First Maker and the Bandolier of the First Slayer now have their own art: an icon and an image for each of the four forms.
+- Existing copies of the two relics switch to the new item image the next time a GM loads the world.
+
 ## v0.9.0
 
 - Two new relics, bringing the set to fourteen:

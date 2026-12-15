@@ -4340,7 +4340,7 @@
     "class": "Artificer",
     "virtue": "Ingenuity",
     "theme": "Craft • Ingenuity • Iteration • Legacy",
-    "icon": "modules/the-first-relics/art/icons/v1/bands-inner-dragon.webp",
+    "icon": "modules/the-first-relics/art/icons/v1/gauntlet-first-maker.webp",
     "personality": {
       "temperament": [
         "Curious",
@@ -4708,7 +4708,7 @@
     "class": "Monster Hunter",
     "virtue": "Vigilance",
     "theme": "Study • Preparation • Dread • Resolve",
-    "icon": "modules/the-first-relics/art/icons/v1/girdle-unbroken.webp",
+    "icon": "modules/the-first-relics/art/icons/v1/bandolier-first-slayer.webp",
     "personality": {
       "temperament": [
         "Watchful",
