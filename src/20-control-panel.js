@@ -157,8 +157,8 @@ export function TFRControlPanelHtmlV2() {
           ${TFRControlButton("runDiagnostics", "fa-solid fa-stethoscope", TFRT("Run Diagnostics"), TFRT("General module health report."))}
           ${TFRControlButton("runPlaytestHealthCheck", "fa-solid fa-heart-pulse", TFRT("Playtest Health Check"), TFRT("Runs diagnostics, QA matrix, runtime coverage, and test lab audits."))}
           ${TFRControlButton("runReleaseCheck", "fa-solid fa-award", TFRT("Release Check"), TFRT("Verifies playtest health, manifest, docs, and public API readiness."))}
-          ${TFRControlButton("auditRelicQAMatrix", "fa-solid fa-clipboard-check", TFRT("12 Relic QA Matrix"), TFRT("Build-level coverage report for every relic power."))}
-          ${TFRControlButton("auditFinalFormBonuses", "fa-solid fa-gem", TFRT("Final Form +5 / 15 Audit"), TFRT("Verifies that +5 and 15 charges unlock only at 1000 Affinity for all twelve relics."))}
+          ${TFRControlButton("auditRelicQAMatrix", "fa-solid fa-clipboard-check", TFRT("Relic QA Matrix"), TFRT("Build-level coverage report for every relic power."))}
+          ${TFRControlButton("auditFinalFormBonuses", "fa-solid fa-gem", TFRT("Final Form +5 / 15 Audit"), TFRT("Verifies that +5 and 15 charges unlock only at 1000 Affinity for every relic."))}
           ${TFRControlButton("auditProgressiveAppearances", "fa-solid fa-eye", TFRT("Progressive Player Lore Audit"), TFRT("Verifies that each manifestation appears only at its proper Affinity stage and GM lore stays hidden."))}
           ${TFRControlButton("auditRuntimeCoverage", "fa-solid fa-code-compare", TFRT("Runtime Coverage Audit"), TFRT("Compares definitions, generated activities, and helper specs."))}
           ${TFRControlButton("auditRelicCleanup", "fa-solid fa-scroll", TFRT("Relic Cleanup Audit"), TFRT("Checks relic text for placeholders, short forms, and missing lore guidance."))}

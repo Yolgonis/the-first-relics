@@ -2,7 +2,7 @@ import { TFR_CLOAK_ABILITY_SLOTS_BY_LABEL } from "./24-chat-and-gates.js";
 
 
 export const TFR_MODULE_ID = "the-first-relics";
-export const TFR_VERSION = "0.8.1";
+export const TFR_VERSION = "0.9.0";
 export const TFR_ATTUNEMENT_REFUSAL_FLAG = "refusesAttunement";
 export const TFR_FINAL_FORM_BONUS = 5;
 export const TFR_FINAL_FORM_CHARGES = 15;
@@ -36,6 +36,12 @@ export const TFR_RELIC_LOCKS = new Map();
  * @param {object} [data]          Values for {placeholders}.
  * @returns {string}
  */
+/** A class name with its indefinite article: "a Ranger", "an Artificer". */
+export function TFRWithArticle(name) {
+  const text = String(name || "").trim();
+  return `${/^[aeiou]/i.test(text) ? "an" : "a"} ${text}`;
+}
+
 export function TFRT(text, data) {
   // Text written into world documents uses the world's relic content language (see TFRInContentLanguage).
   if (TFR_CONTENT_SCOPE > 0 && TFR_CONTENT_DICTIONARY) {

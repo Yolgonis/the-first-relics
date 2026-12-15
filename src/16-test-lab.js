@@ -13,6 +13,7 @@ import {
 } from "./00-core.js";
 import { TFRGetStageData, TFRIsFinalForm } from "./01-stages-and-text.js";
 import {
+  TFRAbilityDefinitions,
   TFRBuildDescription,
   TFRGetAbilityDefinition,
   TFRRuntimeWorkCoveredByNativeEffects
@@ -391,7 +392,7 @@ export async function TFRRunDiagnostics(options = {}) {
   console.table(rows);
   const failed = rows.filter(r => !r.worldItem || !r.iconOK || !r.activityOK);
   const summary = {
-    relics: `${relics.length}/12`,
+    relics: `${relics.length}/${Object.keys(TFRAbilityDefinitions()).length}`,
     icons: `${iconsOK}/${relics.length}`,
     activities: `${totalActual}/${totalExpected}`,
     failures: failed.length,
@@ -418,7 +419,7 @@ export async function TFRRunPlaytestHealthCheck() {
       status: diagnostics?.summary?.status || ""
     },
     {
-      check: "12 Relic QA Matrix",
+      check: "Relic QA Matrix",
       issues: Number(qaMatrix?.summary?.issues || 0),
       status: qaMatrix?.summary?.status || ""
     },

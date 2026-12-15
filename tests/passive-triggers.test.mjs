@@ -15,6 +15,7 @@ import {
   TFRPreventDropToZero,
   TFRPrimalHideDamage,
   TFRReduceRagingDamage,
+  TFRRestlessWorkshopFeature,
   TFRUnbrokenMark
 } from "../src/27-passive-triggers.js";
 
@@ -259,4 +260,28 @@ test("the passive status diagnostic reports every passive of every relic item", 
     [0, true, true, false], [1, true, true, true], [2, true, true, false], [3, false, false, false]
   ]);
   assert.ok(status.every(row => row.raging));
+});
+
+test("Arcane Calibration adds to Artificer spell damage and healing", () => {
+  const maker = () => actor([relicItem("gauntlet_first_maker", { bonus: 3 })], { system: { abilities: { int: { mod: 4 } } } });
+  const bolt = damageRoll({ type: "damage", item: spell("fire-bolt", "artificer"), actor: maker() }, ["1d10"]);
+  TFRAddSpellDamagePassive(bolt);
+  assert.deepEqual(bolt.rolls[0].parts, ["1d10", "7"]);
+  const cure = damageRoll({ type: "heal", item: spell("cure-wounds", "artificer"), actor: maker() }, ["2d8"]);
+  TFRAddSpellDamagePassive(cure);
+  assert.deepEqual(cure.rolls[0].parts, ["2d8", "7"], "healing counts for the Gauntlet");
+  const awakened = actor([relicItem("gauntlet_first_maker", { stage: "awakened" })], { system: { abilities: { int: { mod: 4 } } } });
+  const early = damageRoll({ type: "damage", item: spell("fire-bolt", "artificer"), actor: awakened }, ["1d10"]);
+  TFRAddSpellDamagePassive(early);
+  assert.deepEqual(early.rolls[0].parts, ["1d10"], "the fourth passive needs Exalted");
+});
+
+test("Restless Workshop restores Flash of Genius only when it is empty, otherwise Tinker's Magic", () => {
+  const feature = (identifier, spent, max) => ({ system: { identifier, uses: { spent, max } } });
+  const bearer = (...items) => ({ items });
+  assert.equal(TFRRestlessWorkshopFeature(bearer(feature("tinkers-magic", 2, 4), feature("flash-of-genius", 4, 4))), "flash-of-genius");
+  assert.equal(TFRRestlessWorkshopFeature(bearer(feature("tinkers-magic", 2, 4), feature("flash-of-genius", 3, 4))), "tinkers-magic");
+  assert.equal(TFRRestlessWorkshopFeature(bearer(feature("tinkers-magic", 1, 4))), "tinkers-magic", "below level 7 there is no Flash of Genius");
+  assert.equal(TFRRestlessWorkshopFeature(bearer(feature("tinkers-magic", 0, 4), feature("flash-of-genius", 1, 4))), null, "nothing to restore");
+  assert.equal(TFRRestlessWorkshopFeature(bearer()), null);
 });

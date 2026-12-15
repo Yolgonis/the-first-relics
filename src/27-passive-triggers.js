@@ -12,7 +12,7 @@ import {
 import { TFRGetRelicById } from "./06-relic-state.js";
 import { TFREscapeHtml } from "./08-affinity-events.js";
 import { TFRChatFlags, TFRResolveActor } from "./11-effect-helpers.js";
-import { TFRApplyTempHp, TFRMonkFocusItem, TFRRegainFeatureUses, TFRRegainFocus, TFRRegainPactSlot, TFRRegainSpellSlot } from "./14-ability-runtime.js";
+import { TFRApplyTempHp, TFRFeatureWithUses, TFRMonkFocusItem, TFRRegainFeatureUses, TFRRegainFocus, TFRRegainPactSlot, TFRRegainSpellSlot } from "./14-ability-runtime.js";
 import { TFRDistanceFeet } from "./19-fey-step.js";
 
 // Event-triggered passive features: combat start, dropping to 0 hit points, long rests, casting
@@ -113,7 +113,18 @@ function TFRTokenCenterPoint(token) {
   return { x: (doc?.x || 0) + ((doc?.width || 1) * size) / 2, y: (doc?.y || 0) + ((doc?.height || 1) * size) / 2 };
 }
 
-// ---- Combat start: Unseen Hunter (Umbral Veil), Prepared Mind, Wellspring, King's Mercy, Endless Seasons, Endless Refrain, Undying Fury, Second Dawn, Pact Reservoir, Font of Divinity ----
+// ---- Combat start: Restless Workshop, Unseen Hunter (Umbral Veil), Prepared Mind, Wellspring, King's Mercy, Endless Seasons, Endless Refrain, Undying Fury, Second Dawn, Pact Reservoir, Font of Divinity ----
+
+/**
+ * The feature Restless Workshop restores: Flash of Genius when the bearer has it and no uses
+ * remain, otherwise Tinker's Magic if a use is spent. Null when neither needs a use.
+ */
+export function TFRRestlessWorkshopFeature(actor) {
+  const spent = identifier => Number(TFRFeatureWithUses(actor, identifier)?.system.uses.spent) || 0;
+  const flash = TFRFeatureWithUses(actor, "flash-of-genius");
+  if (flash && spent("flash-of-genius") >= (Number(flash.system.uses.max) || 0)) return "flash-of-genius";
+  return spent("tinkers-magic") > 0 ? "tinkers-magic" : null;
+}
 
 async function TFRStartCombatPassives(combat) {
   const actors = new Map();
@@ -212,6 +223,20 @@ async function TFRStartCombatPassives(combat) {
     if (font) {
       const regained = await TFRRegainFeatureUses(actor, "channel-divinity-cleric", 1, TFRT("Font of Divinity"));
       if (regained) await TFRPassiveChat(actor, font, 2, TFRT("{actor} regains a use of Channel Divinity.", { actor: TFREscapeHtml(actor.name) }));
+    }
+
+    // Restless Workshop (Gauntlet of the First Maker): temporary hit points, and one use of Tinker's
+    // Magic back at initiative, or of Flash of Genius when none of its uses remain.
+    const workshop = TFRActivePassiveItem(actor, "gauntlet_first_maker", 1);
+    if (workshop) {
+      await TFRApplyTempHp(actor, TFRProficiency(actor) + await TFRPassiveRelicBonus(workshop), TFRT("Restless Workshop"));
+      const identifier = TFRRestlessWorkshopFeature(actor);
+      const regained = identifier ? await TFRRegainFeatureUses(actor, identifier, 1, TFRT("Restless Workshop")) : 0;
+      if (regained) {
+        await TFRPassiveChat(actor, workshop, 1, identifier === "flash-of-genius"
+          ? TFRT("{actor} regains a use of Flash of Genius.", { actor: TFREscapeHtml(actor.name) })
+          : TFRT("{actor} regains a use of Tinker's Magic.", { actor: TFREscapeHtml(actor.name) }));
+      }
     }
   }
 }
@@ -407,14 +432,17 @@ const TFR_SPELL_DAMAGE_PASSIVES = [
   { relicId: "blood_first_dragon", index: 3, sourceClass: "sorcerer", ability: "cha", flag: "elementalWrathTurn" },
   { relicId: "heart_yggdrasil", index: 3, sourceClass: "druid", ability: "wis", flag: "primalWrathTurn" },
   { relicId: "lyre_first_song", index: 3, sourceClass: "bard", ability: "cha", flag: "dissonantEdgeTurn" },
-  { relicId: "vestments_first_saint", index: 3, sourceClass: "cleric", ability: "wis", flag: "radiantSermonTurn" }
+  { relicId: "vestments_first_saint", index: 3, sourceClass: "cleric", ability: "wis", flag: "radiantSermonTurn" },
+  // Arcane Calibration also applies to healing an Artificer spell restores.
+  { relicId: "gauntlet_first_maker", index: 3, sourceClass: "artificer", ability: "int", flag: "arcaneCalibrationTurn", healing: true }
 ];
 
 export function TFRAddSpellDamagePassive(config) {
   const activity = config?.subject;
   const spell = activity?.item;
-  if (!activity || activity.type === "heal" || spell?.type !== "spell") return;
+  if (!activity || spell?.type !== "spell") return;
   const passive = TFR_SPELL_DAMAGE_PASSIVES.find(entry => entry.sourceClass === spell.system?.sourceClass);
+  if (activity.type === "heal" && !passive?.healing) return;
   const relic = passive ? TFRActivePassiveItem(activity.actor, passive.relicId, passive.index) : null;
   if (!relic) return;
   const turn = TFRCombatTurnKey(activity.actor);

@@ -4,6 +4,7 @@ import {
   TFRContentScoped,
   TFRLoadRelics,
   TFRT,
+  TFRWithArticle,
   TFR_FINAL_FORM_BONUS,
   TFR_FINAL_FORM_CHARGES,
   TFR_MODULE_ID
@@ -41,7 +42,7 @@ export function TFRBuildDescription(relic, stage, signatureUnlocked = false) {
   <div class="first-relics-item-description">
     <h2>${relic.name}</h2>
 
-    <p><em>${stage === "exalted" ? TFRT("Artifact") : TFRT("Artifact, requires attunement by a {className}", { className: relic.class })}</em></p>
+    <p><em>${stage === "exalted" ? TFRT("Artifact") : TFRT("Artifact, requires attunement by {className}", { className: TFRWithArticle(relic.class) })}</em></p>
     <p><strong>${TFRT("Attunement:")}</strong> ${TFRAttunementText(stage)}</p>
     <p><strong>${TFRT("Form:")}</strong> ${stageData.title}</p>
     <p><strong>${TFRT("Virtue:")}</strong> ${relic.virtue}</p>
@@ -774,7 +775,18 @@ export function TFRCreateEngineActivity(relic, slot, stage, signatureUnlocked) {
       ability: def.save || "dex",
       dc: { calculation: "spellcasting", formula: "" }
     };
-    base.damage = base.damage || { parts: [] };
+    // A save ability with damage dice deals them on a failed save and half on a success.
+    base.damage = def.damage ? {
+      onSave: "half",
+      parts: [{
+        number: def.damage.number || 1,
+        denomination: def.damage.denomination || 6,
+        bonus: "",
+        types: [def.damage.type || "force"],
+        custom: { enabled: false, formula: "" },
+        scaling: { mode: "", number: 1 }
+      }]
+    } : { parts: [] };
   }
 
   if (def.type === "heal") {

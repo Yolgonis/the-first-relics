@@ -151,3 +151,21 @@ test("every image a built item or its effects use exists", () => {
     }
   }
 });
+
+test("a save ability with damage dice deals them on a failed save and half on a success", () => {
+  const gauntlet = relics.find(relic => relic.id === "gauntlet_first_maker");
+  const vise = TFRBuildItem(gauntlet, "awakened", 1, false).system.activities.active4;
+  assert.equal(vise.type, "save");
+  assert.equal(vise.save.ability, "str");
+  assert.equal(vise.damage.onSave, "half");
+  assert.deepEqual([vise.damage.parts[0].number, vise.damage.parts[0].denomination, vise.damage.parts[0].types], [8, 6, ["force"]]);
+  const girdle = relics.find(relic => relic.id === "girdle_unbroken");
+  assert.deepEqual(TFRBuildItem(girdle, "awakened", 1, false).system.activities.active4.damage, { parts: [] }, "a save without dice has no damage");
+});
+
+test("the attunement line uses the right article for the class", () => {
+  const line = id => TFRBuildDescription(relics.find(relic => relic.id === id), "dormant", false).match(/requires attunement by [^<]+/)[0];
+  assert.equal(line("gauntlet_first_maker"), "requires attunement by an Artificer");
+  assert.equal(line("bandolier_first_slayer"), "requires attunement by a Monster Hunter");
+  assert.equal(line("girdle_unbroken"), "requires attunement by a Barbarian");
+});

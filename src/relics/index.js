@@ -14,6 +14,8 @@ import heartYggdrasil from "./heart-yggdrasil.js";
 import vestmentsFirstSaint from "./vestments-first-saint.js";
 import bloodFirstDragon from "./blood-first-dragon.js";
 import lyreFirstSong from "./lyre-first-song.js";
+import gauntletFirstMaker from "./gauntlet-first-maker.js";
+import bandolierFirstSlayer from "./bandolier-first-slayer.js";
 
 /** Relic id -> definition, in the order of data/relics.json. */
 export const TFR_RELIC_DEFINITIONS = Object.fromEntries([
@@ -28,7 +30,9 @@ export const TFR_RELIC_DEFINITIONS = Object.fromEntries([
   heartYggdrasil,
   vestmentsFirstSaint,
   bloodFirstDragon,
-  lyreFirstSong
+  lyreFirstSong,
+  gauntletFirstMaker,
+  bandolierFirstSlayer
 ].map(definition => [definition.id, definition]));
 
 /**

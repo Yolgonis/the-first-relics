@@ -4,6 +4,7 @@ import {
   TFRNotifyInfo,
   TFRNotifyWarn,
   TFRT,
+  TFRWithArticle,
   TFR_ATTUNEMENT_REFUSAL_FLAG,
   TFR_MODULE_ID
 } from "./00-core.js";
@@ -209,7 +210,8 @@ export async function TFRSetRelicAttunementRefusal(relicId, refuses = true) {
 const TFR_RELIC_CLASSES = new Map();
 
 export function TFRActorHasClass(actor, className) {
-  const identifier = String(className).toLowerCase();
+  // dnd5e class identifiers are slugs: "Monster Hunter" is "monster-hunter".
+  const identifier = String(className).trim().toLowerCase().replace(/\s+/g, "-");
   return Object.keys(actor?.classes || {}).includes(identifier)
     || !!actor?.items?.some(item => item.type === "class" && (item.system?.identifier === identifier || item.name === className));
 }
@@ -226,12 +228,12 @@ export function TFRBlockWrongClassAttunement(item, changes = {}) {
   if (TFRPendingDocumentChange(changes, "system.attuned").value !== true || item.system?.attuned) return;
   const className = TFRMissingAttunementClass(item);
   if (!className) return;
-  const names = { itemName: item.name, actorName: item.parent.name, className };
+  const names = { itemName: item.name, actorName: item.parent.name, className: TFRWithArticle(className) };
   if (game.user?.isGM) {
-    TFRNotifyInfo(TFRT("{itemName} requires attunement by a {className}. {actorName} is not one; attuned by GM override.", names));
+    TFRNotifyInfo(TFRT("{itemName} requires attunement by {className}. {actorName} is not one; attuned by GM override.", names));
     return;
   }
-  TFRNotifyWarn(TFRT("{itemName} requires attunement by a {className}. {actorName} cannot attune to it.", names));
+  TFRNotifyWarn(TFRT("{itemName} requires attunement by {className}. {actorName} cannot attune to it.", names));
   return false;
 }
 

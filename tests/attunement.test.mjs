@@ -63,3 +63,9 @@ test("other updates and non-relic items are ignored", () => {
   assert.equal(check(relicItem("bands_inner_dragon", null), attune), undefined, "unowned world item");
   assert.deepEqual(notifications, []);
 });
+
+test("class names with spaces match the class identifier slug", () => {
+  assert.equal(TFRActorHasClass(actor("Hunter", "monster-hunter"), "Monster Hunter"), true);
+  assert.equal(TFRActorHasClass(actor("Tinker", "artificer"), "Artificer"), true);
+  assert.equal(TFRActorHasClass(actor("Tinker", "artificer"), "Monster Hunter"), false);
+});

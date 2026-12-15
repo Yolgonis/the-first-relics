@@ -278,6 +278,8 @@ export function TFRPassiveAutomationNote(automation) {
     case "scholar": return TFRT("Arcana and History are automated; Investigation is GM-resolved.");
     case "banner": return TFRT("When combat starts, the GM chooses the allies.");
     case "rage": return TFRT("Automated while a Rage effect is active.");
+    case "artificerSpells": return TFRT("Automated for Artificer spells; replicated magic items and the Spell-Storing Item are GM-resolved.");
+    case "initiativeOnly": return TFRT("Initiative is automated; the knowledge checks are GM-resolved.");
     case "borrowed": return TFRT("Automated for warlock spells and Eldritch Blast; pact weapons are GM-resolved.");
     default: return TFRT("Automated.");
   }

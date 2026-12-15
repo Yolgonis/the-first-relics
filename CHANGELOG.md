@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.9.0
+
+- Two new relics, bringing the set to fourteen:
+  - **Gauntlet of the First Maker** (Artificer, *Eberron: Forge of the Artificer*). Built around Tinker's Magic, Flash of Genius and Replicate Magic Item. Restless Workshop (temporary hit points and a feature use back at initiative) and Arcane Calibration (Intelligence modifier + relic bonus on Artificer spell damage and healing, once per turn) are automated; features that depend on items the bearer replicated for other characters stay GM-resolved.
+  - **Bandolier of the First Slayer** (Monster Hunter, *Grim Hollow: Player's Guide*). Built around Monster Grimoire and Studied Response. The initiative bonus, Killing Ground's save and the avatar's flight and resistance are automated; which creatures count as studied stays GM-resolved. The relic names the class's features only; you need the class's own source to use it.
+- Both new relics use the art of an existing relic until their own art is added.
+- A save ability can now carry damage dice (rolled on a failed save, half on a success); Arcane Vise uses it.
+- Class-restricted attunement now matches class names with spaces ("Monster Hunter") and writes the right article ("an Artificer").
+- The "12 Relic QA Matrix" is now the "Relic QA Matrix".
+
 ## v0.8.1
 
 - All relic art is now WebP instead of PNG: the module download shrinks from about 26 MB to about 4 MB and item images load faster for players.

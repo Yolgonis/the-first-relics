@@ -1,6 +1,6 @@
-# The First Relics v0.8.1
+# The First Relics v0.9.0
 
-The First Relics is a Foundry VTT module for dnd5e campaigns. It adds twelve evolving legendary relics with affinity progression, staged powers, true-name unlocks, GM dashboard tools, dnd5e activities, and custom item art.
+The First Relics is a Foundry VTT module for dnd5e campaigns. It adds fourteen evolving legendary relics with affinity progression, staged powers, true-name unlocks, GM dashboard tools, dnd5e activities, and custom item art.
 
 ## Requirements
 
@@ -14,7 +14,7 @@ The First Relics is a Foundry VTT module for dnd5e campaigns. It adds twelve evo
 
 ## Included Content
 
-- 12 relic item frameworks with Dormant, Awakened, and Exalted stages.
+- 14 relic item frameworks with Dormant, Awakened, and Exalted stages: one for each of the twelve Player's Handbook classes, one for the Artificer (*Eberron: Forge of the Artificer*), and one for the Monster Hunter (*Grim Hollow: Player's Guide*). A relic for a class your world does not use is simply never attuned.
 - A 1000-Affinity **Final Form** for every relic: the Signature Ability and true name unlock, all Universal Relic Bonuses increase from Exalted `+3` to `+5`, and maximum charges increase from `10` to `15`.
 - Progressive player-facing manifestations in item descriptions: Dormant at acquisition, Awakened at 300 Affinity, Exalted at 750, and Final Form at 1000; GM-only origin and hidden sorrow remain outside player item text.
 - Affinity, memory, dream, hidden requirement, and signature unlock data.
@@ -69,7 +69,7 @@ A clean public build should report `RELEASE READY`.
 
 ## Version
 
-Current public version: `0.8.1`.
+Current public version: `0.9.0`.
 
 See `CHANGELOG.md` for the full development history.
 
@@ -77,4 +77,4 @@ See `CHANGELOG.md` for the full development history.
 
 MIT. See `LICENSE.md`. Issues and pull requests are welcome.
 
-This package is an independent module for Foundry Virtual Tabletop and is not affiliated with Foundry Gaming LLC, Wizards of the Coast, Hasbro, or any other third-party rights holder.
+This package is an independent module for Foundry Virtual Tabletop and is not affiliated with Foundry Gaming LLC, Wizards of the Coast, Hasbro, Ghostfire Gaming, or any other third-party rights holder. The Monster Hunter relic refers to that class's features by name only; you need the class's own source to use it.

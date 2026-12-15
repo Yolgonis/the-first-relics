@@ -441,7 +441,7 @@ export async function TFRAuditActivitiesDetailed() {
     relics: relics.length,
     currentActivities: `${totalActual}/${totalExpected}`,
     fullBuildReference: `${relics.length * TFR_ACTIVITY_SLOTS.length}/${relics.length * TFR_ACTIVITY_SLOTS.length}`,
-    note: "Detailed Activity Audit reads current world/test items. Use 12 Relic QA Matrix for full exalted/signature build coverage."
+    note: "Detailed Activity Audit reads current world/test items. Use Relic QA Matrix for full exalted/signature build coverage."
   };
   console.table([coverage]);
   const issues = rows.filter(r => r.issue).concat(summaryRows.filter(r => r.issue));
