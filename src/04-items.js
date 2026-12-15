@@ -383,21 +383,46 @@ function TFRUsesModuleArt(item) {
   return String(item?.img || "").startsWith(`modules/${TFR_MODULE_ID}/art/icons/`);
 }
 
-/** Startup repair: gives relic items built before stage art existed the image of their current form. */
+/** Module art shipped as PNG before 0.8.1 is now WebP; other paths are returned unchanged. */
+export function TFRCurrentModuleArt(path) {
+  const text = String(path || "");
+  return text.startsWith(`modules/${TFR_MODULE_ID}/art/icons/`) ? text.replace(/\.png$/, ".webp") : text;
+}
+
+/**
+ * Startup repair: gives relic items the image of their current form and points item and effect
+ * images that still name the module's old PNG art at the WebP files.
+ */
 export async function TFRSyncAllStageImages() {
-  const result = { checked: 0, updated: 0 };
+  const result = { checked: 0, updated: 0, effects: 0 };
   if (!game.user?.isGM) return result;
   const relics = await TFRLoadRelics();
+  const staleEffects = parent => (parent?.effects?.contents || [])
+    .filter(effect => effect.img && TFRCurrentModuleArt(effect.img) !== effect.img)
+    .map(effect => ({ _id: effect.id, img: TFRCurrentModuleArt(effect.img) }));
   for (const item of TFRAllWorldAndActorItems()) {
     const relic = TFRRelicForItem(item, relics);
-    if (!relic || !item.getFlag?.(TFR_MODULE_ID, "relicId") || !TFRUsesModuleArt(item)) continue;
+    if (!relic || !item.getFlag?.(TFR_MODULE_ID, "relicId")) continue;
     result.checked += 1;
-    const img = TFRRelicStageImage(relic, TFRRelicItemStage(item), TFRRelicItemSignatureUnlocked(item));
-    if (item.img === img) continue;
-    await item.update({ img }, { render: false });
-    result.updated += 1;
+    if (TFRUsesModuleArt(item)) {
+      const img = TFRRelicStageImage(relic, TFRRelicItemStage(item), TFRRelicItemSignatureUnlocked(item));
+      if (item.img !== img) {
+        await item.update({ img }, { render: false });
+        result.updated += 1;
+      }
+    }
+    const effects = staleEffects(item);
+    if (effects.length) await item.updateEmbeddedDocuments("ActiveEffect", effects, { render: false });
+    result.effects += effects.length;
   }
-  if (result.updated) console.log(`The First Relics | Stage art applied to ${result.updated} relic item(s).`);
+  for (const actor of game.actors?.contents || []) {
+    const effects = staleEffects(actor);
+    if (effects.length) await actor.updateEmbeddedDocuments("ActiveEffect", effects, { render: false });
+    result.effects += effects.length;
+  }
+  if (result.updated || result.effects) {
+    console.log(`The First Relics | Relic art synced: ${result.updated} item image(s), ${result.effects} effect icon(s).`);
+  }
   return result;
 }
 

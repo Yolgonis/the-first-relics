@@ -32,14 +32,14 @@ export function TFRIsFinalForm(stage, signatureUnlocked = false) {
 }
 
 /**
- * The item art for a relic's current form: art/icons/stages/<relic>/<dormant|awakened|exalted|final-form>.png.
+ * The item art for a relic's current form: art/icons/stages/<relic>/<dormant|awakened|exalted|final-form>.webp.
  * The folder is named after the relic's icon file; a relic without one keeps its icon.
  */
 export function TFRRelicStageImage(relic, stage, signatureUnlocked = false) {
-  const folder = String(relic?.icon || "").match(/([^/]+)\.png$/)?.[1];
+  const folder = String(relic?.icon || "").match(/([^/]+)\.(?:webp|png)$/)?.[1];
   if (!folder) return relic?.icon || "icons/svg/item-bag.svg";
   const form = TFRIsFinalForm(stage, signatureUnlocked) ? "final-form" : ["awakened", "exalted"].includes(stage) ? stage : "dormant";
-  return `modules/${TFR_MODULE_ID}/art/icons/stages/${folder}/${form}.png`;
+  return `modules/${TFR_MODULE_ID}/art/icons/stages/${folder}/${form}.webp`;
 }
 
 export function TFRGetStageData(relic, stage, signatureUnlocked = false) {

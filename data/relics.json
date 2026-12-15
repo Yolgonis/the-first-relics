@@ -12,7 +12,7 @@
     "class": "Ranger",
     "virtue": "The Hunt",
     "theme": "Fey • Nature • Hunt • Balance",
-    "icon": "modules/the-first-relics/art/icons/v1/cloak-feywilds.png",
+    "icon": "modules/the-first-relics/art/icons/v1/cloak-feywilds.webp",
     "personality": {
       "temperament": [
         "Patient",
@@ -419,7 +419,7 @@
     "class": "Wizard",
     "virtue": "Understanding",
     "theme": "Knowledge • Time • Memory • Stars • Prophecy • Truth",
-    "icon": "modules/the-first-relics/art/icons/v1/mantle-first-seer.png",
+    "icon": "modules/the-first-relics/art/icons/v1/mantle-first-seer.webp",
     "personality": {
       "temperament": [
         "Patient",
@@ -819,7 +819,7 @@
     "class": "Barbarian",
     "virtue": "Indomitable Will",
     "theme": "Will • Endurance • Defiance • Survival • Strength",
-    "icon": "modules/the-first-relics/art/icons/v1/girdle-unbroken.png",
+    "icon": "modules/the-first-relics/art/icons/v1/girdle-unbroken.webp",
     "personality": {
       "temperament": [
         "Blunt",
@@ -1186,7 +1186,7 @@
     "class": "Warlock",
     "virtue": "Ambition",
     "theme": "Power • Pact • Price • Will • Forbidden Choice",
-    "icon": "modules/the-first-relics/art/icons/v1/chains-patron.png",
+    "icon": "modules/the-first-relics/art/icons/v1/chains-patron.webp",
     "personality": {
       "temperament": [
         "Calculating",
@@ -1538,7 +1538,7 @@
     "class": "Fighter",
     "virtue": "Protection",
     "theme": "Dawn • Resolve • Shield",
-    "icon": "modules/the-first-relics/art/icons/v1/aegis-dawn.png",
+    "icon": "modules/the-first-relics/art/icons/v1/aegis-dawn.webp",
     "releaseStatus": "stable",
     "nativeWorkflow": true,
     "trueName": {
@@ -1886,7 +1886,7 @@
     "class": "Paladin",
     "virtue": "Dominion",
     "theme": "Order • Leadership • Authority",
-    "icon": "modules/the-first-relics/art/icons/v1/crown-conqueror.png",
+    "icon": "modules/the-first-relics/art/icons/v1/crown-conqueror.webp",
     "releaseStatus": "stable",
     "nativeWorkflow": true,
     "trueName": {
@@ -2234,7 +2234,7 @@
     "class": "Monk",
     "virtue": "Discipline",
     "theme": "Self-Mastery • Balance • Perfection",
-    "icon": "modules/the-first-relics/art/icons/v1/bands-inner-dragon.png",
+    "icon": "modules/the-first-relics/art/icons/v1/bands-inner-dragon.webp",
     "releaseStatus": "stable",
     "nativeWorkflow": true,
     "trueName": {
@@ -2582,7 +2582,7 @@
     "class": "Rogue",
     "virtue": "Cunning",
     "theme": "Shadow • Secrets • Patience",
-    "icon": "modules/the-first-relics/art/icons/v1/cloak-shadowfell.png",
+    "icon": "modules/the-first-relics/art/icons/v1/cloak-shadowfell.webp",
     "releaseStatus": "stable",
     "nativeWorkflow": true,
     "trueName": {
@@ -2930,7 +2930,7 @@
     "class": "Druid",
     "virtue": "Growth",
     "theme": "Life • Renewal • Balance",
-    "icon": "modules/the-first-relics/art/icons/v1/heart-yggdrasil.png",
+    "icon": "modules/the-first-relics/art/icons/v1/heart-yggdrasil.webp",
     "releaseStatus": "stable",
     "nativeWorkflow": true,
     "trueName": {
@@ -3278,7 +3278,7 @@
     "class": "Cleric",
     "virtue": "Faith",
     "theme": "Compassion • Hope • Mercy",
-    "icon": "modules/the-first-relics/art/icons/v1/vestments-first-saint.png",
+    "icon": "modules/the-first-relics/art/icons/v1/vestments-first-saint.webp",
     "releaseStatus": "stable",
     "nativeWorkflow": true,
     "trueName": {
@@ -3626,7 +3626,7 @@
     "class": "Sorcerer",
     "virtue": "Will",
     "theme": "Power • Evolution • Flame",
-    "icon": "modules/the-first-relics/art/icons/v1/blood-first-dragon.png",
+    "icon": "modules/the-first-relics/art/icons/v1/blood-first-dragon.webp",
     "releaseStatus": "stable",
     "nativeWorkflow": true,
     "trueName": {
@@ -3974,7 +3974,7 @@
     "class": "Bard",
     "virtue": "Creation",
     "theme": "Inspiration • Harmony • Possibility",
-    "icon": "modules/the-first-relics/art/icons/v1/lyre-first-song.png",
+    "icon": "modules/the-first-relics/art/icons/v1/lyre-first-song.webp",
     "releaseStatus": "stable",
     "nativeWorkflow": true,
     "trueName": {

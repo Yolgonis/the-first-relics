@@ -49,9 +49,9 @@ test("affinity events and hidden requirements are well formed", () => {
 test("icon and stage art exist on disk", () => {
   for (const relic of relics) {
     assert.ok(repoFileExists(relic.icon), `${relic.id}: ${relic.icon}`);
-    const folder = relic.icon.split("/").pop().replace(/\.png$/, "");
+    const folder = relic.icon.split("/").pop().replace(/\.webp$/, "");
     for (const stage of ["dormant", "awakened", "exalted", "final-form"]) {
-      assert.ok(repoFileExists(`art/icons/stages/${folder}/${stage}.png`), `${relic.id}: ${stage} art`);
+      assert.ok(repoFileExists(`art/icons/stages/${folder}/${stage}.webp`), `${relic.id}: ${stage} art`);
     }
   }
 });

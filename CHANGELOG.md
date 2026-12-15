@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.8.1
+
+- All relic art is now WebP instead of PNG: the module download shrinks from about 26 MB to about 4 MB and item images load faster for players.
+- Existing relic items and their effects are pointed at the new files the next time a GM loads the world. An item whose image was replaced with your own is left alone.
+
 ## v0.8.0
 
 - A relic's item image now follows its form: each relic has its own art for Dormant, Awakened, Exalted and Final Form, and the image changes when the relic advances or falls back.

@@ -7,6 +7,7 @@ import { TFRBuildDescription, TFRBuildNativeActivityEffects, TFRGetAbilityDefini
 import {
   TFRBuildItem,
   TFRClearLockedActivities,
+  TFRCurrentModuleArt,
   TFRHasUniversalRelicBonus,
   TFRRelicBonusEffect,
   TFRRelicItemSignatureUnlocked,
@@ -124,8 +125,8 @@ test("clearing locked activities deletes every slot that is not kept", async () 
 
 test("each form of a relic has its own art", () => {
   const [relic] = relics;
-  const folder = relic.icon.split("/").pop().replace(/\.png$/, "");
-  const image = form => `modules/the-first-relics/art/icons/stages/${folder}/${form}.png`;
+  const folder = relic.icon.split("/").pop().replace(/\.webp$/, "");
+  const image = form => `modules/the-first-relics/art/icons/stages/${folder}/${form}.webp`;
   assert.equal(TFRRelicStageImage(relic, "dormant"), image("dormant"));
   assert.equal(TFRRelicStageImage(relic, "awakened"), image("awakened"));
   assert.equal(TFRRelicStageImage(relic, "exalted"), image("exalted"));
@@ -133,4 +134,20 @@ test("each form of a relic has its own art", () => {
   assert.equal(TFRRelicStageImage(relic, "awakened", true), image("awakened"), "Final Form needs Exalted");
   assert.equal(TFRRelicStageImage(relic, "unknown"), image("dormant"));
   assert.equal(TFRRelicStageImage({ icon: "" }, "dormant"), "icons/svg/item-bag.svg");
+});
+
+test("old PNG module art maps to the WebP files, other images are untouched", () => {
+  assert.equal(TFRCurrentModuleArt("modules/the-first-relics/art/icons/v1/aegis-dawn.png"), "modules/the-first-relics/art/icons/v1/aegis-dawn.webp");
+  assert.equal(TFRCurrentModuleArt("modules/the-first-relics/art/icons/stages/aegis-dawn/dormant.webp"), "modules/the-first-relics/art/icons/stages/aegis-dawn/dormant.webp");
+  assert.equal(TFRCurrentModuleArt("worlds/mine/shield.png"), "worlds/mine/shield.png");
+  assert.equal(TFRCurrentModuleArt(null), "");
+});
+
+test("every image a built item or its effects use exists", () => {
+  for (const relic of relics) {
+    const item = TFRBuildItem(relic, "exalted", 1, true);
+    for (const img of [item.img, ...item.effects.map(effect => effect.img)]) {
+      if (String(img).startsWith("modules/")) assert.ok(repoFileExists(img), `${relic.id}: ${img}`);
+    }
+  }
 });
