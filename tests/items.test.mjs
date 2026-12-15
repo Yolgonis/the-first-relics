@@ -177,3 +177,9 @@ test("relics of classes without spellcasting use their own save DC formula", () 
   assert.deepEqual(dc("girdle_unbroken", "exalted"), { calculation: "", formula: "8 + @prof + @abilities.str.mod + 3" });
   assert.deepEqual(dc("gauntlet_first_maker", "awakened"), { calculation: "spellcasting", formula: "" }, "casters keep their spell save DC");
 });
+
+test("an Exalted relic's description still names its class", () => {
+  const text = TFRBuildDescription(relics.find(relic => relic.id === "gauntlet_first_maker"), "exalted", false);
+  assert.ok(text.includes("Artifact, usable only by an Artificer"));
+  assert.ok(text.includes("it answers only to an Artificer"));
+});

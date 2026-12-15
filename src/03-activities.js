@@ -42,8 +42,8 @@ export function TFRBuildDescription(relic, stage, signatureUnlocked = false) {
   <div class="first-relics-item-description">
     <h2>${relic.name}</h2>
 
-    <p><em>${stage === "exalted" ? TFRT("Artifact") : TFRT("Artifact, requires attunement by {className}", { className: TFRWithArticle(relic.class) })}</em></p>
-    <p><strong>${TFRT("Attunement:")}</strong> ${TFRAttunementText(stage)}</p>
+    <p><em>${stage === "exalted" ? TFRT("Artifact, usable only by {className}", { className: TFRWithArticle(relic.class) }) : TFRT("Artifact, requires attunement by {className}", { className: TFRWithArticle(relic.class) })}</em></p>
+    <p><strong>${TFRT("Attunement:")}</strong> ${TFRAttunementText(stage, relic.class)}</p>
     <p><strong>${TFRT("Form:")}</strong> ${stageData.title}</p>
     <p><strong>${TFRT("Virtue:")}</strong> ${relic.virtue}</p>
     <p><strong>${TFRT("Theme:")}</strong> ${relic.theme}</p>

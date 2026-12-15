@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.9.6
+
+- A relic now works only for a bearer of its class at every stage. Two gaps are closed:
+  - An Exalted relic no longer requires attunement, which let any class equip it and gain its bonuses and passives. A bearer without the relic's class now always needs attunement, and only a GM can grant it.
+  - A relic's abilities could be used without attuning to it. They are now locked until the bearer is attuned.
+- Players can no longer change whether a relic requires attunement; only a GM can.
+- An Exalted relic's description now names its class ("Artifact, usable only by a Barbarian").
+- Existing relic copies on actors are corrected the next time a GM loads the world. A GM can still make an exception by attuning the relic to a bearer of another class.
+
 ## v0.9.5
 
 - Fixed the save DC of relics whose class has no spellcasting. Their save abilities borrowed the bearer's spell save DC, which for such a bearer is only 8 + proficiency bonus. The relic save DC is now 8 + proficiency bonus + ability modifier + relic bonus: Intelligence for the Bandolier of the First Slayer (Killing Ground), Strength for the Girdle of the Unbroken (Earthshaker Leap). Existing copies pick this up the next time their stage changes or they are rebuilt.

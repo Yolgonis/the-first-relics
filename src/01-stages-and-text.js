@@ -1,6 +1,6 @@
 import "./00-core.js"; // keeps the original load order
 import { TFRRelicTable } from "./relics/index.js";
-import { TFRContentScoped, TFRT, TFR_FINAL_FORM_BONUS, TFR_FINAL_FORM_CHARGES, TFR_MODULE_ID } from "./00-core.js";
+import { TFRContentScoped, TFRT, TFRWithArticle, TFR_FINAL_FORM_BONUS, TFR_FINAL_FORM_CHARGES, TFR_MODULE_ID } from "./00-core.js";
 
 /**
  * Numeric change modes. Foundry 14 replaced them with string types and deprecated
@@ -75,9 +75,9 @@ export function TFRAttunementForStage(stage) {
   return stage === "exalted" ? "" : "required";
 }
 
-export function TFRAttunementText(stage) {
+export function TFRAttunementText(stage, className = "") {
   return stage === "exalted"
-    ? TFRT("The relic has become part of its bearer and no longer requires attunement.")
+    ? TFRT("The relic has become part of its bearer and no longer requires attunement, but it answers only to {className}. Anyone else gains nothing from it.", { className: TFRWithArticle(className) })
     : TFRT("This relic requires attunement.");
 }
 

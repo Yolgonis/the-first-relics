@@ -44,7 +44,20 @@ function TFRWarnRelicFeaturesBlocked(item, label = "Relic ability") {
   TFRNotifyWarn(TFRT("{itemName} refuses attunement. {label} cannot be used until the GM allows attunement.", { itemName: item?.name || TFRT("The relic"), label: label }));
 }
 
+/**
+ * True when a relic carried by an actor requires attunement and has none. Its bonuses are already
+ * suppressed by dnd5e; its abilities must stay unusable too.
+ */
+export function TFRRelicNeedsAttunement(item) {
+  return TFRIsRelicItem(item) && item?.parent?.documentName === "Actor"
+    && item.system?.attunement === "required" && !item.system?.attuned;
+}
+
 export function TFRBlockRelicFeatureUse(item, label = "Relic ability") {
+  if (TFRRelicNeedsAttunement(item) && !TFRRelicFeaturesAreBlocked(item)) {
+    TFRNotifyWarn(TFRT("{itemName} is not attuned. {label} cannot be used until its bearer attunes to it.", { itemName: item?.name || TFRT("The relic"), label }));
+    return true;
+  }
   if (!TFRRelicFeaturesAreBlocked(item)) return false;
   TFRWarnRelicFeaturesBlocked(item, label);
   return true;
@@ -148,7 +161,7 @@ export async function TFRSetAttunementRefusal(itemOrUuid, refuses = true) {
   const refusing = !!refuses;
   const update = {
     [`flags.${TFR_MODULE_ID}.${TFR_ATTUNEMENT_REFUSAL_FLAG}`]: refusing,
-    "system.attunement": refusing ? "required" : TFRAttunementForStage(TFRRelicItemStage(item))
+    "system.attunement": refusing ? "required" : TFRAttunementForItem(item)
   };
   if (refusing) update["system.attuned"] = false;
 
@@ -183,7 +196,7 @@ export async function TFRSetRelicAttunementRefusal(relicId, refuses = true) {
   for (const item of copies) {
     const update = {
       [`flags.${TFR_MODULE_ID}.${TFR_ATTUNEMENT_REFUSAL_FLAG}`]: refusing,
-      "system.attunement": refusing ? "required" : TFRAttunementForStage(TFRRelicItemStage(item))
+      "system.attunement": refusing ? "required" : TFRAttunementForItem(item)
     };
     if (refusing) update["system.attuned"] = false;
     try {
@@ -223,6 +236,51 @@ function TFRMissingAttunementClass(item, actor = item?.parent) {
   return TFRActorHasClass(actor, className) ? "" : className;
 }
 
+/**
+ * The attunement requirement of a relic for the bearer it is on. An Exalted relic no longer needs
+ * attunement, but only for a bearer of its class: anyone else always needs attunement, which only
+ * a GM can grant, so the relic's bonuses and abilities stay locked for other classes at every stage.
+ */
+export function TFRAttunementForItem(item, stage = TFRRelicItemStage(item)) {
+  return TFRMissingAttunementClass(item) ? "required" : TFRAttunementForStage(stage);
+}
+
+/** A relic placed on an actor gets the attunement requirement that fits that bearer's class. */
+export function TFRNormalizeClassAttunementOnCreate(item) {
+  if (!TFRIsRelicItem(item) || item.parent?.documentName !== "Actor" || TFRRelicRefusesAttunement(item)) return;
+  const wanted = TFRAttunementForItem(item);
+  if (item.system?.attunement !== wanted) item.updateSource({ "system.attunement": wanted });
+}
+
+/** Only a GM can change whether a relic requires attunement; a player could otherwise switch the requirement off. */
+export function TFRBlockAttunementRequirementEdit(item, changes = {}, options = {}, userId = null) {
+  if (!TFRIsRelicItem(item)) return;
+  const change = TFRPendingDocumentChange(changes, "system.attunement");
+  if (!change.present || change.value === item.system?.attunement) return;
+  const updatingUser = game.users?.get?.(userId);
+  if (updatingUser?.isGM ?? ((!userId || userId === game.user?.id) && !!game.user?.isGM)) return;
+  TFRNotifyAttunementRefusal(item, userId, TFRT("Only the GM can change whether {itemName} requires attunement.", { itemName: item.name }));
+  return false;
+}
+
+/** Startup repair: existing relic copies on actors get the requirement that fits their bearer. */
+export async function TFRNormalizeClassAttunement() {
+  if (!game.user?.isGM) return 0;
+  (await TFRLoadCanonicalRelics()).forEach(relic => TFR_RELIC_CLASSES.set(relic.id, relic.class));
+  let normalized = 0;
+  for (const actor of game.actors?.contents || []) {
+    for (const item of actor.items?.contents || []) {
+      if (!TFRIsRelicItem(item) || TFRRelicRefusesAttunement(item)) continue;
+      const wanted = TFRAttunementForItem(item);
+      if (item.system?.attunement === wanted) continue;
+      await item.update({ "system.attunement": wanted }, { render: false });
+      normalized += 1;
+    }
+  }
+  if (normalized) console.log(`The First Relics | Attunement requirement corrected on ${normalized} relic item(s).`);
+  return normalized;
+}
+
 /** Players cannot attune a relic to a bearer without its class. A GM still can, with a notice. */
 export function TFRBlockWrongClassAttunement(item, changes = {}) {
   if (TFRPendingDocumentChange(changes, "system.attuned").value !== true || item.system?.attuned) return;
@@ -245,7 +303,9 @@ function TFRClearWrongClassAttunementOnCreate(item) {
 export function TFRRegisterAttunementRefusal() {
   Hooks.on("preUpdateItem", TFRBlockRefusedAttunementUpdate);
   Hooks.on("preCreateItem", TFRNormalizeRefusedAttunementOnCreate);
+  Hooks.on("preUpdateItem", TFRBlockAttunementRequirementEdit);
   Hooks.on("preUpdateItem", TFRBlockWrongClassAttunement);
+  Hooks.on("preCreateItem", TFRNormalizeClassAttunementOnCreate);
   Hooks.on("preCreateItem", TFRClearWrongClassAttunementOnCreate);
   TFRLoadCanonicalRelics()
     .then(relics => relics.forEach(relic => TFR_RELIC_CLASSES.set(relic.id, relic.class)))

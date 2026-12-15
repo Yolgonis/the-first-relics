@@ -8,6 +8,7 @@ import {
 } from "./00-core.js";
 import {
   TFRApplyRelicSheetVisibility,
+  TFRNormalizeClassAttunement,
   TFRNormalizeRefusingRelicItems,
   TFRRegisterAttunementRefusal,
   TFRSetAttunementRefusal,
@@ -254,6 +255,11 @@ Hooks.once("ready", async () => {
       await TFRNormalizeRefusingRelicItems();
     } catch (error) {
       console.error("The First Relics | Could not normalize refused relic feature suppression.", error);
+    }
+    try {
+      await TFRNormalizeClassAttunement();
+    } catch (error) {
+      console.error("The First Relics | Could not correct relic attunement requirements.", error);
     }
     try {
       await TFRMigrateCloakDisplayName();

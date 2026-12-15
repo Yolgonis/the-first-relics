@@ -18,7 +18,7 @@ import {
   TFRRelicStageImage,
   TFRMode
 } from "./01-stages-and-text.js";
-import { TFRRelicRefusesAttunement } from "./02-attunement.js";
+import { TFRAttunementForItem, TFRRelicRefusesAttunement } from "./02-attunement.js";
 import {
   TFRBuildDescription,
   TFRBuildNativeActivityEffects,
@@ -750,7 +750,7 @@ export async function TFRUpdateRelicItem(item, stage, signatureUnlockedOverride 
     "system.price.value": stageData.price || item.system?.price?.value || 0,
     "system.uses.max": String(stageData.charges),
     "system.description.value": TFRBuildDescription(relic, stage, signatureUnlocked),
-    "system.attunement": TFRAttunementForStage(stage),
+    "system.attunement": TFRAttunementForItem(item, stage),
     "system.activities": activities,
     "flags.the-first-relics.stage": stage,
     "flags.the-first-relics.relicId": relic.id,
