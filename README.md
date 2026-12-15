@@ -1,4 +1,4 @@
-# The First Relics v0.9.9
+# The First Relics v0.9.10
 
 The First Relics is a Foundry VTT module for dnd5e campaigns. It adds fourteen evolving legendary relics with affinity progression, staged powers, true-name unlocks, GM dashboard tools, dnd5e activities, and custom item art.
 
@@ -15,7 +15,7 @@ The First Relics is a Foundry VTT module for dnd5e campaigns. It adds fourteen e
 ## Included Content
 
 - 14 relic item frameworks with Dormant, Awakened, and Exalted stages: one for each of the twelve Player's Handbook classes, one for the Artificer (*Eberron: Forge of the Artificer*), and one for the Monster Hunter (*Grim Hollow: Player's Guide*). A relic for a class your world does not use is simply never attuned.
-- A 1000-Affinity **Final Form** for every relic: the Signature Ability and true name unlock, all Universal Relic Bonuses increase from Exalted `+3` to `+5`, and maximum charges increase from `10` to `15`.
+- A **Final Form** for every relic, unlocked at 1000 Affinity once all of the relic's hidden requirements are completed: the Signature Ability and true name unlock, all Universal Relic Bonuses increase from Exalted `+3` to `+5`, and maximum charges increase from `10` to `15`.
 - Progressive player-facing manifestations in item descriptions: Dormant at acquisition, Awakened at 300 Affinity, Exalted at 750, and Final Form at 1000; GM-only origin and hidden sorrow remain outside player item text.
 - Affinity, memory, dream, hidden requirement, and signature unlock data.
 - Generated dnd5e item activities and Active Effects where the workflow can be represented natively.
@@ -89,7 +89,7 @@ A clean public build should report `RELEASE READY`.
 
 ## Version
 
-Current public version: `0.9.9`.
+Current public version: `0.9.10`.
 
 See `CHANGELOG.md` for the full development history.
 

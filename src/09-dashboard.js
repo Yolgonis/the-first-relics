@@ -10,7 +10,7 @@ import {
   TFRMoodLabel,
   TFRSetRelicAffinity,
   TFRSetRelicState,
-  TFRSignatureUnlockedFromAffinity,
+  TFRSignatureUnlocked,
   TFRStageFromAffinity
 } from "./06-relic-state.js";
 import { TFREscapeHtml, TFREventOptions, TFRGetAffinityEvent } from "./08-affinity-events.js";
@@ -147,9 +147,12 @@ export async function TFROpenDashboard(relicId = null, { position = null } = {})
   }
 
   const data = await TFRGetRelicState(relic.id);
-  data.mood = data.mood || TFRMoodFromAffinity(data.value);
-  data.stage = data.stage || TFRStageFromAffinity(data.value);
-  await TFRSetRelicState(relic.id, data);
+  // Opening the dashboard only writes when it has to fill in a missing mood or stage.
+  if (!data.mood || !data.stage) {
+    data.mood = data.mood || TFRMoodFromAffinity(data.value);
+    data.stage = data.stage || TFRStageFromAffinity(data.value);
+    await TFRSetRelicState(relic.id, data);
+  }
 
   const relicOptions = relics.map(r => `<option value="${r.id}" ${r.id === relic.id ? "selected" : ""}>${r.name}</option>`).join("");
 
@@ -211,7 +214,7 @@ export async function TFROpenDashboard(relicId = null, { position = null } = {})
         </div>
         <dl class="tfr-facts">
           ${TFRFact(TFRT("Mood:"), TFRMoodLabel(data.mood || TFRMoodFromAffinity(data.value)))}
-          ${TFRFact(TFRT("Suggested Stage:"), TFRStageLabel(TFRDisplayStage(TFRStageFromAffinity(data.value), TFRSignatureUnlockedFromAffinity(data.value))))}
+          ${TFRFact(TFRT("Suggested Stage:"), TFRStageLabel(TFRDisplayStage(TFRStageFromAffinity(data.value), TFRSignatureUnlocked(relic, data, !!data.signatureUnlocked))))}
           ${TFRFact(TFRT("Current Recorded Stage:"), TFRStageLabel(TFRDisplayStage(data.stage || "dormant", data.signatureUnlocked)))}
           ${TFRFact(TFRT("Signature:"), data.signatureUnlocked ? TFRT("Unlocked") : TFRT("Sealed"))}
         </dl>

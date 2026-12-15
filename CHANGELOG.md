@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.9.10
+
+- The Final Form now needs the relic's hidden requirements as well as 1000 Affinity. Before, reaching 1000 unlocked it whether or not the requirements were completed; they were only checkboxes on the dashboard. A relic at 1000 Affinity with open requirements stays Exalted, and the GM is told which requirements are left.
+- Completing the last requirement of a relic at 1000 Affinity unlocks the Final Form (after the usual confirmation).
+- A relic that is already in its Final Form keeps it while its Affinity stays at 1000, so worlds that unlocked it before this version lose nothing, and clearing a requirement afterwards does not take it away.
+- Opening the Affinity Dashboard no longer writes to the world when nothing needs fixing.
+
 ## v0.9.9
 
 - Awarding Affinity no longer rebuilds the relic item unless the relic changes form. Before, every Affinity change deleted and recreated the item on the character, even a +10 that crossed no threshold.

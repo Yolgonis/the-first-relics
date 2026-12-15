@@ -1,6 +1,12 @@
 import "./07-settings.js"; // keeps the original load order
 import { TFRT } from "./00-core.js";
-import { TFRGetRelicById, TFRGetRelicState, TFRSetRelicState } from "./06-relic-state.js";
+import {
+  TFRGetRelicById,
+  TFRGetRelicState,
+  TFRSetRelicAffinity,
+  TFRSetRelicState,
+  TFRSignatureUnlockedFromAffinity
+} from "./06-relic-state.js";
 
 export function TFREventOptions(relic) {
   const events = relic.affinityEvents || [];
@@ -59,6 +65,11 @@ export async function TFRSetRequirement(relicId, requirementId, completed = true
   ui.notifications.info(completed
     ? TFRT("{relicName}: {reqLabel} completed.", { relicName: relic.name, reqLabel: req.label })
     : TFRT("{relicName}: {reqLabel} cleared.", { relicName: relic.name, reqLabel: req.label }));
+
+  // The last requirement at 1000 Affinity unlocks the Final Form; setting the Affinity again re-evaluates it.
+  if (completed && !data.signatureUnlocked && TFRSignatureUnlockedFromAffinity(data.value)) {
+    return await TFRSetRelicAffinity(relicId, data.value, `Requirement completed: ${req.label}`) || data;
+  }
   return data;
 }
 

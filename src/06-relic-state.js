@@ -452,7 +452,7 @@ export async function TFRSyncFinalFormItems() {
 
   for (const relic of relics) {
     const state = await TFRGetRelicState(relic.id);
-    if (!TFRSignatureUnlockedFromAffinity(state?.value)) continue;
+    if (!TFRSignatureUnlocked(relic, state, !!state?.signatureUnlocked)) continue;
 
     if (state.stage !== "exalted" || !state.signatureUnlocked) {
       state.stage = "exalted";
@@ -595,7 +595,7 @@ async function TFRSetRelicAffinityNow(relicId, nextValue, reason = "", { confirm
   data.mood = TFRMoodFromAffinity(data.value);
   data.stage = TFRStageFromAffinity(data.value);
   data.timeline = data.timeline || [];
-  data.signatureUnlocked = TFRSignatureUnlockedFromAffinity(data.value);
+  data.signatureUnlocked = TFRSignatureUnlocked(relic, data, wasSignatureUnlocked);
 
   const change = TFRDescribeStageChange(relic, { stage: previousStage, signatureUnlocked: wasSignatureUnlocked }, data);
   if (change.changed && confirm && game.user?.isGM && !await TFRConfirmStageChange(relic, change, data.value)) {
@@ -625,6 +625,11 @@ async function TFRSetRelicAffinityNow(relicId, nextValue, reason = "", { confirm
 
   await TFRBackupRelicProgress(relicId, previous, reason);
   await TFRSetRelicState(relicId, data);
+
+  const open = data.signatureUnlocked ? [] : TFROpenSignatureRequirements(relic, data);
+  if (TFRSignatureUnlockedFromAffinity(data.value) && open.length && game.user?.isGM) {
+    TFRNotifyInfo(TFRT("{relicName} is at 1000 Affinity. Its Final Form waits for {count} hidden requirement(s): {requirements}", { relicName: relic.name, count: open.length, requirements: open.map(requirement => requirement.label).join("; ") }));
+  }
 
   const copies = await TFRUpdateAllRelicCopies(relic, data.stage, data.signatureUnlocked, { force: false });
   if (copies.length) {
@@ -688,7 +693,9 @@ export function TFRNormalizeRelicState(entry = {}) {
     // A saved mood is kept: a relic nobody has interacted with yet is "Watching", not what its Affinity of 0 implies.
     mood: typeof entry?.mood === "string" && entry.mood ? entry.mood : TFRMoodFromAffinity(value),
     stage: TFRStageFromAffinity(value),
-    signatureUnlocked: TFRSignatureUnlockedFromAffinity(value),
+    // The Final Form also needs the hidden requirements, which this function cannot see: a saved
+    // unlock is kept at 1000 Affinity, and nothing is unlocked here.
+    signatureUnlocked: TFRSignatureUnlockedFromAffinity(value) && !!entry?.signatureUnlocked,
     refusesAttunement: !!entry?.refusesAttunement,
     questCompleted: !!entry?.questCompleted,
     notes: String(entry?.notes ?? ""),
@@ -804,6 +811,28 @@ export function TFRStageFromAffinity(value) {
 
 export function TFRSignatureUnlockedFromAffinity(value) {
   return (Number(value) || 0) >= 1000;
+}
+
+/**
+ * The hidden requirements a relic still needs before its Final Form. "reach_1000" is met by the
+ * Affinity itself, so it is never listed.
+ */
+export function TFROpenSignatureRequirements(relic, state) {
+  return (relic?.hiddenRequirements || []).filter(requirement =>
+    (requirement.requiredFor ?? "signature") === "signature"
+    && requirement.id !== "reach_1000"
+    && !state?.requirements?.[requirement.id]);
+}
+
+/**
+ * Whether the Final Form is unlocked: 1000 Affinity and every hidden requirement completed.
+ * Once unlocked it stays unlocked while Affinity stays at 1000, so clearing a requirement later
+ * (or updating a world whose relic reached the Final Form before requirements gated it) does not
+ * take it away.
+ */
+export function TFRSignatureUnlocked(relic, state, wasUnlocked = false) {
+  if (!TFRSignatureUnlockedFromAffinity(state?.value)) return false;
+  return !!wasUnlocked || !TFROpenSignatureRequirements(relic, state).length;
 }
 
 

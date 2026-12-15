@@ -134,6 +134,7 @@
     "t193pqh8": "Final Form awakened. Universal relic bonuses increased to +{bonus}, maximum charges increased to {charges}, the Signature Ability unlocked, and the relic revealed its true name.",
     "tcyspon": "Final Form Awakened",
     "t1srhlvx": "The relic reaches perfect harmony at 1000 Affinity. Its Universal Relic Bonus becomes +{bonus}, its maximum charges become {charges}, its true name is revealed, and its Signature Ability is no longer sealed.",
+    "tvq0j8": "{relicName} is at 1000 Affinity. Its Final Form waits for {count} hidden requirement(s): {requirements}",
     "t1d4hc86": "{relicName}: stage synced to {value} on {copiesCount} item copy/copies.",
     "t7yywk7": "The First Relics: No progress backup at index {index}.",
     "t1u6nbii": "{relicName}: progress restored to Affinity {value}.",

@@ -5,7 +5,9 @@ import {
   TFRDescribeStageChange,
   TFRNormalizeRelicState,
   TFRReadProgressSnapshot,
-  TFRRelicCopyIsAtStage
+  TFRRelicCopyIsAtStage,
+  TFROpenSignatureRequirements,
+  TFRSignatureUnlocked
 } from "../src/06-relic-state.js";
 
 const girdle = relics.find(relic => relic.id === "girdle_unbroken");
@@ -59,7 +61,9 @@ test("progress entries are completed and made consistent", () => {
   const state = TFRNormalizeRelicState({ value: 1200, stage: "dormant", timeline: "broken", requirements: [1], custom: "kept" });
   assert.equal(state.value, 1000);
   assert.equal(state.stage, "exalted");
-  assert.equal(state.signatureUnlocked, true);
+  assert.equal(state.signatureUnlocked, false, "1000 Affinity alone does not unlock the Final Form");
+  assert.equal(TFRNormalizeRelicState({ value: 1000, signatureUnlocked: true }).signatureUnlocked, true, "a saved unlock is kept");
+  assert.equal(TFRNormalizeRelicState({ value: 900, signatureUnlocked: true }).signatureUnlocked, false, "but not below 1000");
   assert.deepEqual(state.timeline, []);
   assert.deepEqual(state.requirements, {});
   assert.deepEqual(state.dreamsSent, {});
@@ -97,4 +101,33 @@ test("files that are not a progress export are refused", () => {
   assert.equal(TFRReadProgressSnapshot({ module: "the-first-relics" }, ids).ok, false);
   assert.equal(TFRReadProgressSnapshot({ module: "the-first-relics", relicState: [] }, ids).ok, false);
   assert.match(TFRReadProgressSnapshot(null, ids).error, /not a First Relics progress export/);
+});
+
+test("the Final Form needs 1000 Affinity and every hidden requirement", () => {
+  const all = Object.fromEntries(girdle.hiddenRequirements.map(requirement => [requirement.id, true]));
+  const others = girdle.hiddenRequirements.filter(requirement => requirement.id !== "reach_1000");
+  assert.equal(TFRSignatureUnlocked(girdle, { value: 1000, requirements: {} }), false);
+  assert.deepEqual(TFROpenSignatureRequirements(girdle, { value: 1000, requirements: {} }).map(requirement => requirement.id), others.map(requirement => requirement.id));
+  assert.equal(TFRSignatureUnlocked(girdle, { value: 1000, requirements: all }), true);
+  assert.equal(TFRSignatureUnlocked(girdle, { value: 999, requirements: all }), false, "requirements alone are not enough");
+
+  const allButOne = { ...all, [others.at(-1).id]: false };
+  assert.equal(TFRSignatureUnlocked(girdle, { value: 1000, requirements: allButOne }), false);
+  assert.deepEqual(TFROpenSignatureRequirements(girdle, { value: 1000, requirements: allButOne }).map(requirement => requirement.id), [others.at(-1).id]);
+
+  const withoutReach = { ...all };
+  delete withoutReach.reach_1000;
+  assert.equal(TFRSignatureUnlocked(girdle, { value: 1000, requirements: withoutReach }), true, "reaching 1000 is met by the Affinity itself");
+});
+
+test("an unlocked Final Form is kept while Affinity stays at 1000", () => {
+  assert.equal(TFRSignatureUnlocked(girdle, { value: 1000, requirements: {} }, true), true, "worlds that unlocked it before requirements gated it");
+  assert.equal(TFRSignatureUnlocked(girdle, { value: 999, requirements: {} }, true), false, "falling below 1000 loses it");
+});
+
+test("every relic has requirements beyond reaching 1000 Affinity", () => {
+  for (const relic of relics) {
+    assert.equal(relic.hiddenRequirements[0].id, "reach_1000", relic.id);
+    assert.ok(TFROpenSignatureRequirements(relic, { value: 1000 }).length >= 4, relic.id);
+  }
 });
