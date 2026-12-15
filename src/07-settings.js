@@ -79,6 +79,22 @@ export function TFRRegisterSettings() {
     type: Boolean,
     default: false
   });
+  game.settings.register(TFR_MODULE_ID, "voiceLines", {
+    name: TFRT("Relics speak after a deed"),
+    hint: TFRT("When you award an affinity event, the relic whispers one of its lines to the players who carry it. You can still switch it on or off for each award."),
+    scope: "world",
+    config: true,
+    type: Boolean,
+    default: false
+  });
+  game.settings.register(TFR_MODULE_ID, "voiceLineCooldown", {
+    name: TFRT("Minutes between a relic's lines"),
+    hint: TFRT("A relic that has just spoken stays silent for this long, so a run of awards does not flood the chat."),
+    scope: "world",
+    config: true,
+    type: Number,
+    default: 10
+  });
   game.settings.registerMenu("the-first-relics", "dashboard", {
     name: "Open GM Dashboard",
     label: "Open Dashboard",

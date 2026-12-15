@@ -826,3 +826,63 @@
   margin: 0 0 8px;
   padding: 4px 10px;
 }
+
+/* Quick affinity award */
+.tfr-quick-award .tfr-quick-events {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 320px;
+  margin: 8px 0;
+  overflow-y: auto;
+}
+
+.tfr-quick-award .tfr-quick-event {
+  display: grid;
+  grid-template-columns: 48px 1fr auto;
+  gap: 8px;
+  align-items: center;
+  height: auto;
+  padding: 6px 10px;
+  text-align: left;
+  line-height: 1.3;
+}
+
+.tfr-quick-award .tfr-quick-event[hidden] {
+  display: none;
+}
+
+.tfr-quick-award .tfr-quick-delta {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.tfr-quick-award .tfr-up .tfr-quick-delta { color: #3f9c4d; }
+.tfr-quick-award .tfr-down .tfr-quick-delta { color: #c9483f; }
+
+.tfr-quick-award .tfr-quick-category {
+  opacity: 0.65;
+  font-size: 0.85em;
+}
+
+.tfr-quick-award .tfr-quick-custom {
+  display: grid;
+  grid-template-columns: 110px 1fr auto;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.tfr-quick-award label.checkbox {
+  display: block;
+  margin: 2px 0;
+}
+
+.tfr-session-summary {
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+.tfr-voice-line p {
+  margin: 0;
+  font-size: 1.05em;
+}

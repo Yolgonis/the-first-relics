@@ -1,4 +1,4 @@
-# The First Relics v0.10.0
+# The First Relics v0.10.1
 
 The First Relics is a Foundry VTT module for dnd5e campaigns. It adds fourteen evolving legendary relics with affinity progression, staged powers, true-name unlocks, GM dashboard tools, dnd5e activities, and custom item art.
 
@@ -57,6 +57,16 @@ If you are replacing an older copy of the module, rebuild existing relic item co
 await FirstRelics.syncAllInventoryStages()
 ```
 
+## Awarding Affinity During a Session
+
+Select the token of a character who carries a relic and press **Alt+R** (or the bolt tool in the Token controls). The **Quick Affinity Award** window lists that relic's affinity events; type a few letters to filter them and click one to apply it. A custom amount with a short note works too. With no token selected, the window offers every relic carried by a player character.
+
+- **Undo last change** takes back the newest Affinity change; pressing it again puts the change back.
+- **Show this deed in the bearer's journal** and **The relic whispers a line to its bearer** can be switched per award. The whisper is one of the relic's own approving or disapproving lines, sent to the players who carry it; a relic that has just spoken stays quiet for a while (10 minutes by default).
+- **Session summary** lists what changed in the last 12 hours for every relic: Affinity before and after, deeds, manual edits, dreams and memories, and form changes. It can be whispered to the GM chat.
+
+The same actions are available to macros: `FirstRelics.award(relicId, { eventId })`, `FirstRelics.undoLastAward()`, `FirstRelics.sessionSummary(hours)`.
+
 ## The Bearer's Journal
 
 A player whose character carries a relic can open its journal from the **Relic Journal** button on the relic's item sheet or from the book tool in the Token controls. It shows the relic's current form and mood, a line in the relic's voice, the dreams it has sent, the memories it has shared, and the deeds it approved or did not approve.
@@ -99,7 +109,7 @@ A clean public build should report `RELEASE READY`.
 
 ## Version
 
-Current public version: `0.10.0`.
+Current public version: `0.10.1`.
 
 See `CHANGELOG.md` for the full development history.
 

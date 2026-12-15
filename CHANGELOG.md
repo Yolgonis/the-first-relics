@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.10.1
+
+- New **Quick Affinity Award** window (Alt+R, or the bolt tool in the Token controls). It opens on the relic carried by the selected token, filters that relic's affinity events as you type, and applies one with a click; a custom amount with a note works too.
+- **Undo last change** takes back the newest Affinity change.
+- Relics can speak: an award can whisper one of the relic's own approving or disapproving lines to the players who carry it. Off by default, switchable per award, with a cooldown so a run of awards does not flood the chat.
+- **Session summary** shows what changed for every relic in the last 12 hours and can be whispered to the GM chat.
+
 ## v0.10.0
 
 - New **Bearer's Journal** for players. A player whose character carries a relic can open it from the relic's item sheet or the Token controls and see the relic's form and mood, a line in its voice, the dreams it has sent, the memories it has shared, and the deeds it approved or did not approve. Hidden requirements, GM notes, unrevealed dreams and memories and manual Affinity edits are never shown, and the true name stays sealed until the Final Form.
