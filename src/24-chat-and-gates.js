@@ -41,6 +41,7 @@ import {
 } from "./19-fey-step.js";
 
 export async function TFRLogRelicTimelineSafe(relicId, entry) {
+  if (game.user && !game.user.isGM) return null; // progress is stored by a GM's client
   if (typeof TFRAutomation?.logTimeline === "function") {
     return await TFRAutomation.logTimeline(relicId, entry);
   }

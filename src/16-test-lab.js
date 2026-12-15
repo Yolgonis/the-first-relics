@@ -575,7 +575,7 @@ export async function TFRRunReleaseCandidateCheck() {
     "createPlaytestLab",
     "useSelectedRelicAbility"
   ];
-  const missingApi = expectedApi.filter(key => typeof window.FirstRelics?.[key] !== "function");
+  const missingApi = expectedApi.filter(key => typeof (window.FirstRelics?.[key] ?? window.FirstRelics?.dev?.[key]) !== "function");
   addCheck("Public API", missingApi.length === 0, missingApi.length ? "NEEDS ATTENTION" : "READY", missingApi.length ? `missing: ${missingApi.join(", ")}` : `${expectedApi.length} exports ready`);
 
   const summary = {

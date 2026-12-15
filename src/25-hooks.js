@@ -1,5 +1,7 @@
 import "./24-chat-and-gates.js"; // keeps the original load order
 import { TFRReportDnd5eCompatibility } from "./dnd5e-contract.js";
+import { TFRSplitApi } from "./public-api.js";
+import { TFRListenForGMOps } from "./gm-relay.js";
 import {
   TFRLoadRelics,
   TFRSetStartupSync,
@@ -20,7 +22,9 @@ import {
   TFRClearLockedActivities,
   TFRCreateRelics,
   TFRDowngradeItem,
+  TFRMigrateBooleanChanges,
   TFRRefreshActorAndItemSheets,
+  TFRReportUnknownRelicItems,
   TFRSyncAllPassiveEffects,
   TFRSyncAllStageImages,
   TFRUpdateRelicItem,
@@ -121,12 +125,11 @@ import { TFRRegisterFeyStepChatAutomation, TFRRegisterRelicActivityGateHooks } f
 import { TFRPassiveStatus, TFRRegisterPassiveTriggers } from "./27-passive-triggers.js";
 
 /**
- * Boolean changes the relics write in CUSTOM mode (such as hover). DAE evaluates OVERRIDE values
- * of boolean fields as expressions and turns "true" into "1", which a BooleanField reads as false;
- * CUSTOM changes skip that evaluation and are resolved here. Registered at load so actors prepared
- * before "ready" get it too.
+ * Before 1.0.0 the relics wrote hover as a CUSTOM change and resolved it here. Foundry 14 only
+ * calls this hook for keys without a schema field, so that never worked without DAE; the relics
+ * now write OVERRIDE, and existing items are migrated at startup. The hook stays for effects a
+ * world with DAE may still hold until that migration has run.
  */
-const TFR_CUSTOM_BOOLEAN_KEYS = new Set(["system.attributes.movement.hover"]);
 Hooks.on("applyActiveEffect", (actor, change, current, delta, changes) => {
   if (!TFR_CUSTOM_BOOLEAN_KEYS.has(change?.key)) return;
   changes[change.key] = String(change.value).trim().toLowerCase() === "true";
@@ -136,7 +139,7 @@ Hooks.once("ready", async () => {
   Hooks.on("renderItemSheet", TFRApplyRelicSheetVisibility);
   Hooks.on("renderItemSheet5e", TFRApplyRelicSheetVisibility);
 
-  window.FirstRelics = {
+  window.FirstRelics = TFRSplitApi({
     loadRelics: TFRLoadRelics,
     createRelics: TFRCreateRelics,
     createItems: TFRCreateRelics,
@@ -240,8 +243,9 @@ Hooks.once("ready", async () => {
     setRelicAttunementRefusal: TFRSetRelicAttunementRefusal,
     refuseAttunement: itemOrUuid => TFRSetAttunementRefusal(itemOrUuid, true),
     allowAttunement: itemOrUuid => TFRSetAttunementRefusal(itemOrUuid, false)
-  };
+  }, TFR_VERSION);
   TFRRegisterWorldState();
+  TFRListenForGMOps();
   TFRRegisterSettings();
   TFRRegisterFeyStepChatAutomation();
   TFRRegisterRelicActivityGateHooks();
@@ -270,6 +274,16 @@ Hooks.once("ready", async () => {
       await TFRNormalizeClassAttunement();
     } catch (error) {
       console.error("The First Relics | Could not correct relic attunement requirements.", error);
+    }
+    try {
+      await TFRReportUnknownRelicItems();
+    } catch (error) {
+      console.error("The First Relics | Could not check for relic items without a relic.", error);
+    }
+    try {
+      await TFRMigrateBooleanChanges();
+    } catch (error) {
+      console.error("The First Relics | Could not migrate boolean effect changes.", error);
     }
     try {
       await TFRMigrateCloakDisplayName();

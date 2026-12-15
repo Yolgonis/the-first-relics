@@ -36,7 +36,7 @@ export default {
   abilityEffects: ({ bonus, add, upgrade, override, custom }) => ({
     avatar: [
       { key: "system.attributes.movement.fly", mode: upgrade, value: "30", priority: 20 },
-      { key: "system.attributes.movement.hover", mode: custom, value: "true", priority: 20 },
+      { key: "system.attributes.movement.hover", mode: override, value: "true", priority: 20 },
       { key: "system.traits.dr.value", mode: add, value: "necrotic", priority: 20 }
     ]
   }),

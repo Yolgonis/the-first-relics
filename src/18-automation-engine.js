@@ -224,6 +224,7 @@ export const TFRAutomation = {
   },
 
   async logTimeline(relicId, entry) {
+    if (game.user && !game.user.isGM) return null; // progress is stored by a GM's client
     const state = await TFRGetRelicState(relicId);
     state.timeline = state.timeline || [];
     state.timeline.push({

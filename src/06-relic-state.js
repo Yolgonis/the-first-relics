@@ -1,4 +1,5 @@
 import "./05-journal.js"; // keeps the original load order
+import { TFRRegisterGMOp, TFRRunOnActiveGM, TFRShouldRelay } from "./gm-relay.js";
 import {
   TFRInContentLanguage,
   TFRKnownRelicNames,
@@ -181,23 +182,30 @@ function TFRDefaultRelicState() {
 export async function TFRGetRelicState(relicId) {
   const state = TFRGetWorldState();
   if (!state[relicId]) {
+    // Only a GM can store it; a player's client simply reads the default.
     state[relicId] = TFRDefaultRelicState();
-    await TFRSetWorldState(state);
+    await TFRSetRelicState(relicId, state[relicId]);
   }
   return state[relicId];
 }
 
+/** Stores one relic's progress. Written by the active GM's client; ignored on a player's client. */
 export async function TFRSetRelicState(relicId, data) {
-  const state = TFRGetWorldState();
-  state[relicId] = data;
-  await TFRSetWorldState(state);
+  if (game.user && !game.user.isGM) return data;
+  await TFRRunOnActiveGM("setRelicState", [relicId, data]);
   return data;
 }
 
+TFRRegisterGMOp("setRelicState", async (relicId, data) => {
+  const state = TFRGetWorldState();
+  state[relicId] = data;
+  await TFRSetWorldState(state);
+  return true;
+});
+
 /** Adds `delta` to a relic's Affinity. The current value is read inside the lock, so two quick awards both count. */
 export async function TFRAdjustRelicAffinity(relicId, delta, reason = "", options = {}) {
-  await TFR_STARTUP_SYNC;
-  return TFRWithAffinityLock(relicId, () => TFRSetRelicAffinityNow(relicId, current => current + Number(delta || 0), reason || `Adjusted by ${delta}`, options));
+  return TFRChangeRelicAffinity("adjust", relicId, Number(delta || 0), reason || `Adjusted by ${delta}`, options);
 }
 
 
@@ -579,9 +587,41 @@ async function TFRConfirmStageChange(relic, change, value) {
  * Item copies are rebuilt only when the form changes.
  */
 export async function TFRSetRelicAffinity(relicId, value, reason = "", options = {}) {
-  await TFR_STARTUP_SYNC;
-  return TFRWithAffinityLock(relicId, () => TFRSetRelicAffinityNow(relicId, () => value, reason, options));
+  return TFRChangeRelicAffinity("set", relicId, value, reason, options);
 }
+
+const TFRNextAffinity = (kind, amount) => kind === "adjust" ? current => current + amount : () => amount;
+
+/**
+ * Every affinity change goes through here. Only a GM can make one, and with several GMs connected
+ * it is carried out by the active GM's client; the GM who asked still answers the form-change question.
+ */
+async function TFRChangeRelicAffinity(kind, relicId, amount, reason, options = {}) {
+  await TFR_STARTUP_SYNC;
+  if (game.user && !game.user.isGM) {
+    ui.notifications?.warn?.(TFRT("The First Relics: only a GM can change a relic's Affinity."));
+    return null;
+  }
+  if (TFRShouldRelay() && options.confirm !== false) {
+    const relic = await TFRGetRelicById(relicId);
+    const state = TFRGetWorldState()[relicId] || TFRDefaultRelicState();
+    if (relic) {
+      const next = { ...state, value: Math.clamp(Number(TFRNextAffinity(kind, amount)(Number(state.value) || 0)) || 0, 0, 1000) };
+      next.stage = TFRStageFromAffinity(next.value);
+      next.signatureUnlocked = TFRSignatureUnlocked(relic, next, !!state.signatureUnlocked);
+      const change = TFRDescribeStageChange(relic, { stage: state.stage || "dormant", signatureUnlocked: !!state.signatureUnlocked }, next);
+      if (change.changed && !await TFRConfirmStageChange(relic, change, next.value)) {
+        TFRNotifyInfo(TFRT("{relicName}: Affinity left at {value}.", { relicName: relic.name, value: Number(state.value) || 0 }));
+        return null;
+      }
+    }
+    options = { ...options, confirm: false };
+  }
+  return TFRRunOnActiveGM("changeAffinity", [kind, relicId, amount, reason, options]);
+}
+
+TFRRegisterGMOp("changeAffinity", (kind, relicId, amount, reason, options = {}) =>
+  TFRWithAffinityLock(relicId, () => TFRSetRelicAffinityNow(relicId, TFRNextAffinity(kind, Number(amount) || 0), reason, options)));
 
 async function TFRSetRelicAffinityNow(relicId, nextValue, reason = "", { confirm = true, deed = null } = {}) {
   const relic = await TFRGetRelicById(relicId);

@@ -36,14 +36,14 @@ export default {
     active2: ["mwak", "rwak", "msak", "rsak"].map(type => ({ key: `system.rolls.damage.${type}.bonus`, mode: add, value: "+2d6[fire]", priority: 20 })),
     avatar: [
       { key: "system.attributes.movement.fly", mode: upgrade, value: "80", priority: 20 },
-      { key: "system.attributes.movement.hover", mode: custom, value: "true", priority: 20 },
+      { key: "system.attributes.movement.hover", mode: override, value: "true", priority: 20 },
       { key: "system.traits.dr.value", mode: add, value: "fire", priority: 20 },
       { key: "system.traits.dr.value", mode: add, value: "cold", priority: 20 },
       { key: "system.traits.dr.value", mode: add, value: "lightning", priority: 20 },
     ],
     signature: [
       { key: "system.attributes.movement.fly", mode: upgrade, value: "80", priority: 20 },
-      { key: "system.attributes.movement.hover", mode: custom, value: "true", priority: 20 },
+      { key: "system.attributes.movement.hover", mode: override, value: "true", priority: 20 },
       ...["acid", "bludgeoning", "cold", "fire", "force", "lightning", "necrotic", "piercing", "poison", "psychic", "radiant", "slashing", "thunder"]
         .map(type => ({ key: "system.traits.dr.value", mode: add, value: type, priority: 20 })),
       { key: "flags.dnd5e.weaponCriticalThreshold", mode: override, value: "19", priority: 20 },

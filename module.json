@@ -2,7 +2,7 @@
   "id": "the-first-relics",
   "title": "The First Relics",
   "description": "Twelve evolving legendary relics for Foundry VTT dnd5e campaigns, with affinity progression, staged powers, GM tools, helper automation, and item art.",
-  "version": "0.12.0",
+  "version": "1.0.0",
   "compatibility": {
     "minimum": "14",
     "verified": "14.999",
@@ -13,6 +13,7 @@
       "name": "Yolgonis"
     }
   ],
+  "socket": true,
   "esmodules": [
     "scripts/the-first-relics.js"
   ],
@@ -44,5 +45,5 @@
   "readme": "https://github.com/Yolgonis/the-first-relics/blob/main/README.md",
   "changelog": "https://github.com/Yolgonis/the-first-relics/blob/main/CHANGELOG.md",
   "manifest": "https://github.com/Yolgonis/the-first-relics/releases/latest/download/module.json",
-  "download": "https://github.com/Yolgonis/the-first-relics/releases/download/v0.12.0/module.zip"
+  "download": "https://github.com/Yolgonis/the-first-relics/releases/download/v1.0.0/module.zip"
 }

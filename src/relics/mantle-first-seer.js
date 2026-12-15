@@ -35,7 +35,7 @@ export default {
     active1: [{ key: "system.attributes.ac.bonus", mode: add, value: "+5", priority: 20 }],
     avatar: [
       { key: "system.attributes.movement.fly", mode: upgrade, value: "30", priority: 20 },
-      { key: "system.attributes.movement.hover", mode: custom, value: "true", priority: 20 },
+      { key: "system.attributes.movement.hover", mode: override, value: "true", priority: 20 },
       { key: "system.attributes.senses.truesight", mode: upgrade, value: "30", priority: 20 },
       { key: "system.rolls.ability.check.bonus", mode: add, value: `+${bonus}`, priority: 20 },
       { key: "system.rolls.ability.save.bonus", mode: add, value: `+${bonus}`, priority: 20 }

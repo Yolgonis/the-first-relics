@@ -1,4 +1,4 @@
-# The First Relics v0.12.0
+# The First Relics v1.0.0
 
 Twelve sentient legendary relics for Foundry VTT and the dnd5e system, one for each class. A relic watches what its bearer does, grows from a dull heirloom into a Final Form over a campaign, and tells the bearer what it thinks along the way.
 
@@ -100,6 +100,7 @@ One limit to know: relic progress is world data and the relic texts ship with th
 - **Some abilities are reminders.** Abilities that depend on a ruling (rerolling another creature's roll, free uses of class features, choosing targets) spend their charges and post what to do; see [the automation page](docs/AUTOMATION.md) for each one.
 - **Outside combat there are no turns**, so "once per turn" bonuses are added to every qualifying roll.
 - **Two triggered passives are not covered by the smoke test** because they need a GM choice or tokens on a scene: Banner of Order and Endless Spring.
+- **With several GMs connected**, relic progress is written by one of them (the active GM); the others' changes are sent there. If that GM's browser tab is frozen, a change from another GM reports an error after 30 seconds instead of being applied.
 - **English only** for now.
 
 ## For add-on authors
@@ -108,22 +109,61 @@ Another module can add relics by importing `/modules/the-first-relics/src/extens
 
 ## For macros
 
+These names are the supported API. They keep working across 1.x versions; changes to them are listed in the changelog.
+
 ```js
+// Windows
 FirstRelics.openDashboard()                          // GM dashboard
-FirstRelics.quickAward()                             // quick award window
-FirstRelics.award("girdle_unbroken", { eventId })    // award an event without the window
-FirstRelics.setRelicAffinity(relicId, value, reason, { confirm: false })
-FirstRelics.undoLastAward()
-FirstRelics.sessionSummary(12)
+FirstRelics.openControlPanel()                       // GM control panel
 FirstRelics.openJournal(relicId)                     // bearer's journal (GM: any relic)
+FirstRelics.quickAward()                             // quick award window
+FirstRelics.sessionSummary(12)                       // what changed in the last 12 hours
+
+// Relic progress
+await FirstRelics.loadRelics()                       // every relic, add-on relics included
+await FirstRelics.getRelicState(relicId)
+await FirstRelics.setRelicAffinity(relicId, value, reason, { confirm: false })
+await FirstRelics.adjustRelicAffinity(relicId, delta, reason)
+await FirstRelics.applyAffinityEvent(relicId, eventId, note)
+await FirstRelics.award(relicId, { eventId })        // or { delta, note }; honours the quick-award settings
+await FirstRelics.undoLastAward()
+await FirstRelics.setRequirement(relicId, requirementId, true, note)
+await FirstRelics.unlockMemory(relicId, memoryId, note)
+await FirstRelics.sendDream(relicId, dreamId, actorName)
+await FirstRelics.addTimeline(relicId, type, label, note)
+await FirstRelics.speak(relicId, delta)              // whisper a line from the relic to its bearer
+
+// World content
+await FirstRelics.createAll()                        // missing world items and the lore journal
+await FirstRelics.createRelics()
+await FirstRelics.createJournal()
+await FirstRelics.syncStageImages()
+
+// Backups
 FirstRelics.exportProgress()
-FirstRelics.checkCompatibility()
+await FirstRelics.importProgress(jsonOrObject)
+FirstRelics.listProgressBackups()
+await FirstRelics.restoreProgressBackup(0)
+
+// Abilities and attunement
+await FirstRelics.useRelicAbility(actorOrId, relicId, "active1")
+await FirstRelics.useSelectedRelicAbility(relicId, "active1")
+FirstRelics.passiveStatus(actorOrId)
+await FirstRelics.refuseAttunement(itemOrUuid)
+await FirstRelics.allowAttunement(itemOrUuid)
+
+// Checks
+await FirstRelics.runDiagnostics()
 await FirstRelics.runSmokeTest()
+FirstRelics.checkCompatibility()
+FirstRelics.version
 ```
+
+Audits, one-off migrations and maintenance helpers live under `FirstRelics.dev`. They are not part of the supported API and may change in any version.
 
 ## Version
 
-Current public version: `0.12.0`.
+Current public version: `1.0.0`.
 
 See `CHANGELOG.md` for the full history.
 

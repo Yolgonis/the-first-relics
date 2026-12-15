@@ -801,3 +801,60 @@ TFRBuildItem = TFRContentScoped(TFRBuildItem);
 TFRBuildItemEffects = TFRContentScoped(TFRBuildItemEffects);
 TFRBuildActivities = TFRContentScoped(TFRBuildActivities);
 TFRCloneRelicItemDataForStage = TFRContentScoped(TFRCloneRelicItemDataForStage);
+
+const TFR_BOOLEAN_CHANGE_KEYS = new Set(["system.attributes.movement.hover"]);
+
+/**
+ * Relic effects written before 1.0.0 set hover with a CUSTOM change, which only DAE resolved.
+ * Returns the changes with those turned into OVERRIDE, or null when there is nothing to fix.
+ */
+export function TFRFixBooleanChanges(changes = []) {
+  let fixed = false;
+  const result = changes.map(change => {
+    const custom = change.type === "custom" || (change.type === undefined && Number(change.mode) === 0);
+    if (!custom || !TFR_BOOLEAN_CHANGE_KEYS.has(change.key)) return change;
+    fixed = true;
+    const next = { ...change, value: "true" };
+    if (change.type === undefined) next.mode = 5; else next.type = "override";
+    return next;
+  });
+  return fixed ? result : null;
+}
+
+/** Startup migration (GM): applies TFRFixBooleanChanges to every relic item and applied relic effect. */
+export async function TFRMigrateBooleanChanges() {
+  if (!game.user?.isGM) return 0;
+  const effects = [];
+  const collect = item => { if (item.getFlag?.(TFR_MODULE_ID, "relicId")) effects.push(...(item.effects?.contents || [])); };
+  (game.items?.contents || []).forEach(collect);
+  for (const actor of game.actors?.contents || []) {
+    (actor.items?.contents || []).forEach(collect);
+    effects.push(...(actor.effects?.contents || []).filter(effect => effect.flags?.[TFR_MODULE_ID]?.relicId));
+  }
+  let migrated = 0;
+  for (const effect of effects) {
+    const changes = TFRFixBooleanChanges(effect.toObject().changes);
+    if (!changes) continue;
+    await effect.update({ changes }, { render: false });
+    migrated += 1;
+  }
+  if (migrated) console.log(`The First Relics | Hover now applies without DAE: ${migrated} relic effect(s) updated.`);
+  return migrated;
+}
+
+/**
+ * Relic items whose relic no enabled module provides (an add-on that was disabled or removed).
+ * They are left alone; the GM is told once per session so that broken art is not a mystery.
+ */
+export async function TFRReportUnknownRelicItems() {
+  if (!game.user?.isGM) return [];
+  const known = new Set((await TFRLoadRelics()).map(relic => relic.id));
+  const items = [...(game.items?.contents || []), ...(game.actors?.contents || []).flatMap(actor => actor.items?.contents || [])];
+  const names = [...new Set(items.filter(item => { const id = item.getFlag?.(TFR_MODULE_ID, "relicId"); return id && !known.has(id); }).map(item => item.name))];
+  if (names.length) {
+    const message = TFRT("The First Relics: no enabled module provides {names}. These items keep their progress but are not updated; enable the add-on they came from.", { names: names.join(", ") });
+    console.warn(message);
+    ui.notifications?.warn?.(message);
+  }
+  return names;
+}

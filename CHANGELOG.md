@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.0.0
+
+First stable release. Before it, the module was installed into an empty world, upgraded from 0.9.6 in a world with relics in play, and run with two GMs and a player connected at once; the fixes below came out of that.
+
+- **Hover now works without DAE.** The avatar forms set hover with a change that only DAE resolved, so in a world without it the bearer could fly but not hover. Existing relic items are corrected on load.
+- **Two GMs can no longer overwrite each other.** With several GMs connected, relic progress is written by the active GM's client and the others send their changes there. Before, two awards given at the same moment could count once, and two GMs crossing a threshold together could leave the bearer with two copies of the relic.
+- **Players no longer see permission errors.** Using a relic ability from a macro tried to write the relic's timeline from the player's client, and `setRelicAffinity` from a player failed with a raw Foundry error; the first is now skipped, the second answers that only a GM can change Affinity.
+- **A supported macro API.** `FirstRelics` now carries the 33 functions documented in the README, plus `FirstRelics.version`; they keep working across 1.x. The other 77 (audits, one-off migrations, maintenance helpers) moved to `FirstRelics.dev` and may change in any version. **If a macro of yours calls one of those, add `.dev`.**
+- The GM is told on load when the world holds relic items whose relic no enabled module provides, for example after an add-on was disabled.
+
 ## v0.12.0
 
 - This module now ships the twelve relics of the Player's Handbook classes. The Gauntlet of the First Maker and the Bandolier of the First Slayer, added in 0.9.0, are no longer part of it; they have moved to a separate add-on that is not publicly distributed. A world that still holds those two items keeps them and their progress, but without the add-on they are no longer updated.

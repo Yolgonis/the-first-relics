@@ -193,3 +193,16 @@ test("an add-on relic's item art comes from the add-on's own folder", () => {
     assert.equal(TFRBuildItem(fixture, stage, 1, signature).img, `modules/the-first-relics-fixture/art/icons/stages/sigil-fixture/${form}.webp`);
   }
 });
+
+test("hover is an OVERRIDE change, and older CUSTOM ones are migrated", async () => {
+  const { TFRFixBooleanChanges } = await import("../src/04-items.js");
+  const { TFRAllRelicEffectChanges } = await import("../src/dnd5e-contract.js");
+  const hover = TFRAllRelicEffectChanges().filter(change => change.key === "system.attributes.movement.hover");
+  assert.ok(hover.length > 0);
+  assert.ok(hover.every(change => Number(change.mode) === 5), "CUSTOM changes on a schema field never reach the hook in Foundry 14");
+  const key = "system.attributes.movement.hover";
+  assert.deepEqual(TFRFixBooleanChanges([{ key, type: "custom", value: true, priority: 20 }, { key: "system.attributes.movement.fly", type: "upgrade", value: "30" }]),
+    [{ key, type: "override", value: "true", priority: 20 }, { key: "system.attributes.movement.fly", type: "upgrade", value: "30" }]);
+  assert.deepEqual(TFRFixBooleanChanges([{ key, mode: 0, value: "true" }]), [{ key, mode: 5, value: "true" }]);
+  assert.equal(TFRFixBooleanChanges([{ key, type: "override", value: "true" }]), null);
+});

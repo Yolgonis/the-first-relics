@@ -251,8 +251,8 @@ export async function TFROpenDashboard(relicId = null, { position = null } = {})
       <h3>${TFRT("Debug / Maintenance")}</h3>
       <p>${TFRT("Save also syncs the relic item stage.")}</p>
       <p>${TFRT("Console helpers:")}</p>
-      <pre>await FirstRelics.auditInventorySync()
-await FirstRelics.syncAllInventoryStages()</pre>
+      <pre>await FirstRelics.dev.auditInventorySync()
+await FirstRelics.dev.syncAllInventoryStages()</pre>
     </section>
   </div>
   `;
