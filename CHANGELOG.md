@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.9.5
+
+- Fixed the save DC of relics whose class has no spellcasting. Their save abilities borrowed the bearer's spell save DC, which for such a bearer is only 8 + proficiency bonus. The relic save DC is now 8 + proficiency bonus + ability modifier + relic bonus: Intelligence for the Bandolier of the First Slayer (Killing Ground), Strength for the Girdle of the Unbroken (Earthshaker Leap). Existing copies pick this up the next time their stage changes or they are rebuilt.
+
 ## v0.9.4
 
 - Fixed the class spell passives never triggering on dnd5e 6: Arcane Edge (Wizard), Elemental Wrath (Sorcerer), Primal Wrath (Druid), Dissonant Edge (Bard), Radiant Sermon (Cleric), Arcane Calibration (Artificer) and the warlock-spell part of Borrowed Power. dnd5e 6 records a spell's class in a different field; the module now reads it, and counts a subclass's spells as spells of its class.

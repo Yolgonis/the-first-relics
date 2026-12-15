@@ -6,6 +6,8 @@ export default {
   id: "girdle_unbroken",
   /** Damage type of the relic's damage abilities. */
   damageType: "force",
+  /** Ability for the relic save DC (8 + proficiency + modifier + relic bonus); the class has no spellcasting. */
+  saveDcAbility: "str",
   /** The six abilities by slot: what the item's activities are built from. */
   abilities: {
     active1: { name: "Primal Surge", type: "utility", activation: "special", charges: 1, range: 0, target: "self" },

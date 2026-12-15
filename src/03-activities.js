@@ -771,9 +771,15 @@ export function TFRCreateEngineActivity(relic, slot, stage, signatureUnlocked) {
   }
 
   if (def.type === "save") {
+    // A bearer without spellcasting has no spell save DC to borrow, so relics of such classes name
+    // the ability their save DC uses: 8 + proficiency bonus + that ability's modifier + relic bonus.
+    const dcAbility = TFRRelicTable("saveDcAbility")[relic.id];
+    const dcBonus = Number(TFRGetStageData(relic, stage, signatureUnlocked)?.bonus) || 0;
     base.save = {
       ability: def.save || "dex",
-      dc: { calculation: "spellcasting", formula: "" }
+      dc: dcAbility
+        ? { calculation: "", formula: `8 + @prof + @abilities.${dcAbility}.mod + ${dcBonus}` }
+        : { calculation: "spellcasting", formula: "" }
     };
     // A save ability with damage dice deals them on a failed save and half on a success.
     base.damage = def.damage ? {

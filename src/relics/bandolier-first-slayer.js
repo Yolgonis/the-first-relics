@@ -6,6 +6,8 @@ export default {
   id: "bandolier_first_slayer",
   /** Damage type of the relic's damage abilities. */
   damageType: "psychic",
+  /** Ability for the relic save DC (8 + proficiency + modifier + relic bonus); the class has no spellcasting. */
+  saveDcAbility: "int",
   /** The six abilities by slot: what the item's activities are built from. */
   abilities: {
     active1: { name: "Mark the Weakness", type: "damage", activation: "bonus", charges: 1, range: 60, target: "creature", damage: { number: 3, denomination: 8, type: "psychic" } },

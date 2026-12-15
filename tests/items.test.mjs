@@ -169,3 +169,11 @@ test("the attunement line uses the right article for the class", () => {
   assert.equal(line("bandolier_first_slayer"), "requires attunement by a Monster Hunter");
   assert.equal(line("girdle_unbroken"), "requires attunement by a Barbarian");
 });
+
+test("relics of classes without spellcasting use their own save DC formula", () => {
+  const dc = (id, stage, signature = false) => TFRBuildItem(relics.find(relic => relic.id === id), stage, 1, signature).system.activities.active4.save.dc;
+  assert.deepEqual(dc("bandolier_first_slayer", "awakened"), { calculation: "", formula: "8 + @prof + @abilities.int.mod + 2" });
+  assert.deepEqual(dc("bandolier_first_slayer", "exalted", true), { calculation: "", formula: "8 + @prof + @abilities.int.mod + 5" });
+  assert.deepEqual(dc("girdle_unbroken", "exalted"), { calculation: "", formula: "8 + @prof + @abilities.str.mod + 3" });
+  assert.deepEqual(dc("gauntlet_first_maker", "awakened"), { calculation: "spellcasting", formula: "" }, "casters keep their spell save DC");
+});

@@ -80,7 +80,7 @@ test("passive automation tables point at real relics and passives", () => {
 });
 
 test("every relic has a definition file with known fields", () => {
-  const known = ["id", "damageType", "abilities", "automation", "passiveEffects", "passiveTriggers", "abilityEffects", "runtime"];
+  const known = ["id", "damageType", "saveDcAbility", "abilities", "automation", "passiveEffects", "passiveTriggers", "abilityEffects", "runtime"];
   assert.deepEqual(Object.keys(TFR_RELIC_DEFINITIONS), ids);
   for (const [id, definition] of Object.entries(TFR_RELIC_DEFINITIONS)) {
     assert.equal(definition.id, id);
