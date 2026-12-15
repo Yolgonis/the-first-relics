@@ -1,2 +1,2 @@
-v1.0.0 uses AI-assisted painted PNG icons from art/icons/v1/ for the public relic item art.
-SVG icons remain as fallback/reference, but relic data points to the v1 PNG files.
+Relic item art uses the AI-assisted painted PNG icons in art/icons/v1/.
+cloak-feywilds.svg is the code fallback for a relic without an icon.
