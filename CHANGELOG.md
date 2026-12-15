@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.8.0
+
+- A relic's item image now follows its form: each relic has its own art for Dormant, Awakened, Exalted and Final Form, and the image changes when the relic advances or falls back.
+- Existing relic items switch to the art of their current form the next time a GM loads the world. An item whose image was replaced with your own is left alone.
+- `FirstRelics.syncStageImages()` runs the same update on demand.
+
 ## v0.7.6
 
 - Requires Foundry VTT 14 (the dnd5e 6 system does not run on v13); the manifest and README now say so.

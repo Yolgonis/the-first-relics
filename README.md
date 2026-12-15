@@ -1,4 +1,4 @@
-# The First Relics v0.7.6
+# The First Relics v0.8.0
 
 The First Relics is a Foundry VTT module for dnd5e campaigns. It adds twelve evolving legendary relics with affinity progression, staged powers, true-name unlocks, GM dashboard tools, dnd5e activities, and custom item art.
 
@@ -22,7 +22,7 @@ The First Relics is a Foundry VTT module for dnd5e campaigns. It adds twelve evo
 - Helper automation for supported powers, with GM-facing reminder cards for complex effects that should stay under table adjudication.
 - A per-relic, GM-only **Relic Refuses Attunement** control in the Relics GM Dashboard. Refusing relics clear and block attunement, suppress their passive bonuses, and prevent their activities or automation helpers from being used until the GM allows attunement again.
 - GM dashboard actions for creating relics, rebuilding existing copies, syncing stages, test-lab checks, QA audits, and release checks.
-- AI-assisted PNG icon set under `art/icons/v1/`.
+- AI-assisted painted item art for every relic and every form (Dormant, Awakened, Exalted, Final Form); a relic's item image changes as it grows.
 
 ## Automation Scope
 
@@ -30,7 +30,7 @@ The First Relics is designed as a Foundry-ready relic toolkit, not a replacement
 
 ## Artwork Disclosure
 
-The relic item icons in `art/icons/v1/` are AI-assisted painted PNG assets prepared for this module. They are released under the same MIT license as the rest of the module.
+The relic icons in `art/icons/v1/` and the per-form item art in `art/icons/stages/` are AI-assisted painted PNG assets prepared for this module. They are released under the same MIT license as the rest of the module.
 
 ## Installation
 
@@ -69,7 +69,7 @@ A clean public build should report `RELEASE READY`.
 
 ## Version
 
-Current public version: `0.7.6`.
+Current public version: `0.8.0`.
 
 See `CHANGELOG.md` for the full development history.
 

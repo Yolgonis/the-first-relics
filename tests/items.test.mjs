@@ -1,8 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { relics } from "./foundry-stub.mjs";
+import { relics, repoFileExists } from "./foundry-stub.mjs";
 import { TFR_FINAL_FORM_BONUS, TFR_FINAL_FORM_CHARGES, TFR_MODULE_ID } from "../src/00-core.js";
-import { TFRAttunementForStage } from "../src/01-stages-and-text.js";
+import { TFRAttunementForStage, TFRRelicStageImage } from "../src/01-stages-and-text.js";
 import { TFRBuildDescription, TFRBuildNativeActivityEffects, TFRGetAbilityDefinition } from "../src/03-activities.js";
 import {
   TFRBuildItem,
@@ -24,7 +24,8 @@ test("a built relic item carries its identity, stage flags and art", () => {
   eachForm((relic, stage, signature, label) => {
     const item = TFRBuildItem(relic, stage, 1, signature);
     assert.equal(item.name, relic.name, label);
-    assert.equal(item.img, relic.icon, label);
+    assert.equal(item.img, TFRRelicStageImage(relic, stage, signature), label);
+    assert.ok(repoFileExists(item.img), `${label}: ${item.img}`);
     assert.equal(item.system.attunement, TFRAttunementForStage(stage), label);
     assert.equal(item.flags[TFR_MODULE_ID].relicId, relic.id, label);
     assert.equal(TFRRelicItemStage(item), stage, label);
@@ -119,4 +120,17 @@ test("clearing locked activities deletes every slot that is not kept", async () 
     "system.activities.-=signature", "system.activities.-=stray"
   ]);
   assert.equal(await TFRClearLockedActivities(null), false);
+});
+
+test("each form of a relic has its own art", () => {
+  const [relic] = relics;
+  const folder = relic.icon.split("/").pop().replace(/\.png$/, "");
+  const image = form => `modules/the-first-relics/art/icons/stages/${folder}/${form}.png`;
+  assert.equal(TFRRelicStageImage(relic, "dormant"), image("dormant"));
+  assert.equal(TFRRelicStageImage(relic, "awakened"), image("awakened"));
+  assert.equal(TFRRelicStageImage(relic, "exalted"), image("exalted"));
+  assert.equal(TFRRelicStageImage(relic, "exalted", true), image("final-form"));
+  assert.equal(TFRRelicStageImage(relic, "awakened", true), image("awakened"), "Final Form needs Exalted");
+  assert.equal(TFRRelicStageImage(relic, "unknown"), image("dormant"));
+  assert.equal(TFRRelicStageImage({ icon: "" }, "dormant"), "icons/svg/item-bag.svg");
 });

@@ -20,6 +20,7 @@ import {
   TFRDowngradeItem,
   TFRRefreshActorAndItemSheets,
   TFRSyncAllPassiveEffects,
+  TFRSyncAllStageImages,
   TFRUpdateRelicItem,
   TFRUpgradeItem
 } from "./04-items.js";
@@ -220,6 +221,7 @@ Hooks.once("ready", async () => {
     syncProgressiveAppearanceDescriptions: TFRSyncProgressiveAppearanceDescriptions,
     syncFinalFormItems: TFRSyncFinalFormItems,
     syncPassiveEffects: TFRSyncAllPassiveEffects,
+    syncStageImages: TFRSyncAllStageImages,
     passiveStatus: TFRPassiveStatus,
     auditTrueNameSealing: TFRAuditTrueNameSealing,
     clearLockedActivities: TFRClearLockedActivities,
@@ -277,6 +279,11 @@ Hooks.once("ready", async () => {
       await TFRSyncAllPassiveEffects();
     } catch (error) {
       console.error("The First Relics | Could not synchronize passive feature effects.", error);
+    }
+    try {
+      await TFRSyncAllStageImages();
+    } catch (error) {
+      console.error("The First Relics | Could not synchronize relic stage art.", error);
     }
     try {
       await TFRSyncProgressiveAppearanceDescriptions();

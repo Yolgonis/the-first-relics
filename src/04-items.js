@@ -15,6 +15,7 @@ import {
   TFRChangeType,
   TFRGetStageData,
   TFRIsFinalForm,
+  TFRRelicStageImage,
   TFRMode
 } from "./01-stages-and-text.js";
 import { TFRRelicRefusesAttunement } from "./02-attunement.js";
@@ -377,6 +378,29 @@ export async function TFRSyncAllPassiveEffects() {
   return result;
 }
 
+/** True when the item still shows art shipped with the module, so a GM's own image is never replaced. */
+function TFRUsesModuleArt(item) {
+  return String(item?.img || "").startsWith(`modules/${TFR_MODULE_ID}/art/icons/`);
+}
+
+/** Startup repair: gives relic items built before stage art existed the image of their current form. */
+export async function TFRSyncAllStageImages() {
+  const result = { checked: 0, updated: 0 };
+  if (!game.user?.isGM) return result;
+  const relics = await TFRLoadRelics();
+  for (const item of TFRAllWorldAndActorItems()) {
+    const relic = TFRRelicForItem(item, relics);
+    if (!relic || !item.getFlag?.(TFR_MODULE_ID, "relicId") || !TFRUsesModuleArt(item)) continue;
+    result.checked += 1;
+    const img = TFRRelicStageImage(relic, TFRRelicItemStage(item), TFRRelicItemSignatureUnlocked(item));
+    if (item.img === img) continue;
+    await item.update({ img }, { render: false });
+    result.updated += 1;
+  }
+  if (result.updated) console.log(`The First Relics | Stage art applied to ${result.updated} relic item(s).`);
+  return result;
+}
+
 export function TFRBuildItemEffects(relic, stage, signatureUnlocked = false) {
   return [
     TFRBuildEffect(relic, stage, signatureUnlocked),
@@ -390,7 +414,7 @@ export function TFRBuildItem(relic, stage, index, signatureUnlocked = false) {
   return {
     name: relic.name,
     type: "equipment",
-    img: relic.icon,
+    img: TFRRelicStageImage(relic, stage, signatureUnlocked),
     system: {
       activities: TFRBuildActivities(relic, stage, index, signatureUnlocked),
       uses: {
@@ -694,6 +718,7 @@ export async function TFRUpdateRelicItem(item, stage, signatureUnlockedOverride 
   await TFRClearLockedActivities(item, []);
   await item.update({
     "name": relic.name,
+    ...(TFRUsesModuleArt(item) ? { "img": TFRRelicStageImage(relic, stage, signatureUnlocked) } : {}),
     "system.rarity": stageData.rarity || item.system?.rarity,
     "system.price.value": stageData.price || item.system?.price?.value || 0,
     "system.uses.max": String(stageData.charges),

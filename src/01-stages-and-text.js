@@ -1,6 +1,6 @@
 import "./00-core.js"; // keeps the original load order
 import { TFRRelicTable } from "./relics/index.js";
-import { TFRContentScoped, TFRT, TFR_FINAL_FORM_BONUS, TFR_FINAL_FORM_CHARGES } from "./00-core.js";
+import { TFRContentScoped, TFRT, TFR_FINAL_FORM_BONUS, TFR_FINAL_FORM_CHARGES, TFR_MODULE_ID } from "./00-core.js";
 
 /**
  * Numeric change modes. Foundry 14 replaced them with string types and deprecated
@@ -29,6 +29,17 @@ export function TFRStageTitle(stage) {
 
 export function TFRIsFinalForm(stage, signatureUnlocked = false) {
   return stage === "exalted" && !!signatureUnlocked;
+}
+
+/**
+ * The item art for a relic's current form: art/icons/stages/<relic>/<dormant|awakened|exalted|final-form>.png.
+ * The folder is named after the relic's icon file; a relic without one keeps its icon.
+ */
+export function TFRRelicStageImage(relic, stage, signatureUnlocked = false) {
+  const folder = String(relic?.icon || "").match(/([^/]+)\.png$/)?.[1];
+  if (!folder) return relic?.icon || "icons/svg/item-bag.svg";
+  const form = TFRIsFinalForm(stage, signatureUnlocked) ? "final-form" : ["awakened", "exalted"].includes(stage) ? stage : "dormant";
+  return `modules/${TFR_MODULE_ID}/art/icons/stages/${folder}/${form}.png`;
 }
 
 export function TFRGetStageData(relic, stage, signatureUnlocked = false) {
