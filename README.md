@@ -1,11 +1,11 @@
-# The First Relics v0.7.1
+# The First Relics v0.7.6
 
 The First Relics is a Foundry VTT module for dnd5e campaigns. It adds twelve evolving legendary relics with affinity progression, staged powers, true-name unlocks, GM dashboard tools, dnd5e activities, and custom item art.
 
 ## Requirements
 
-- Foundry Virtual Tabletop v13, verified on 13.351.
-- dnd5e system.
+- Foundry Virtual Tabletop v14.
+- dnd5e system 6.0.0 or later.
 - Midi-QOL is recommended for the richest automation coverage, but the module keeps manual reminder paths for powers that need GM adjudication.
 
 ## Languages
@@ -69,7 +69,7 @@ A clean public build should report `RELEASE READY`.
 
 ## Version
 
-Current public version: `0.7.1`.
+Current public version: `0.7.6`.
 
 See `CHANGELOG.md` for the full development history.
 

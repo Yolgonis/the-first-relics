@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.7.6
+
+- Requires Foundry VTT 14 (the dnd5e 6 system does not run on v13); the manifest and README now say so.
+- The module's internal version constant matches the manifest again, so the built-in release check no longer reports a version mismatch.
+- Removed unused icons: the old flat PNG and SVG set under `art/icons/`. The First Hunt mark effect now uses the Cloak's painted icon.
+- Removed the paused Turkish translation sources and other development-only files from the repository.
+
 ## v0.7.5
 
 - Relic effects now use the dnd5e 6 bonus keys (`system.rolls.attack.*.bonus`, `system.rolls.damage.*.bonus`, `system.rolls.ability.*.bonus`) instead of the deprecated `system.bonuses.*` ones, so DAE no longer logs deprecation warnings for relic bearers. Bonus values are unchanged; existing relic items are updated the next time they synchronize.

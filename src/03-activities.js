@@ -238,7 +238,7 @@ function TFREnforceActivity(activity, relic, slot) {
 
 
 function TFRCloakItemEffect(slot, relic, itemName = "") {
-  const img = relic.icon || "modules/the-first-relics/art/icons/cloak-feywilds.svg";
+  const img = relic.icon || "icons/svg/aura.svg";
   if (relic.id !== "cloak_feywilds") return null;
 
   if (slot === "active3") {

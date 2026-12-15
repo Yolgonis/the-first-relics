@@ -169,7 +169,7 @@ export async function TFRApplyCloakMark(sourceActor, targetActor) {
   }
   const effect = TFREffectData(
     `Marked by the First Hunt (${sourceActor.name})`,
-    "modules/the-first-relics/art/icons/cloak-feywilds.svg",
+    "modules/the-first-relics/art/icons/v1/cloak-feywilds.png",
     [{ key: "flags.the-first-relics.markedByFirstHunt", mode: TFRMode("OVERRIDE"), value: sourceActor.id, priority: 20 }],
     10, 60
   );

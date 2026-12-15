@@ -2,7 +2,7 @@ import { TFR_CLOAK_ABILITY_SLOTS_BY_LABEL } from "./24-chat-and-gates.js";
 
 
 export const TFR_MODULE_ID = "the-first-relics";
-export const TFR_VERSION = "0.17.1";
+export const TFR_VERSION = "0.7.6";
 export const TFR_ATTUNEMENT_REFUSAL_FLAG = "refusesAttunement";
 export const TFR_FINAL_FORM_BONUS = 5;
 export const TFR_FINAL_FORM_CHARGES = 15;
@@ -54,8 +54,8 @@ function TFRFormatPlaceholders(text, data) {
 
 /**
  * Languages with relic content (data/i18n/<lang>.json and lang/<lang>.json).
- * Turkish is paused: its sources stay in tools/translations; to re-enable it, rebuild
- * lang/tr.json and data/i18n/tr.json, add tr here and to module.json "languages".
+ * To add a language, build lang/<lang>.json and data/i18n/<lang>.json, then add it here
+ * and to module.json "languages".
  */
 export const TFR_CONTENT_LANGUAGES = { en: "English" };
 let TFR_CONTENT_SCOPE = 0;
