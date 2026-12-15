@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.12.0
+
+- The Gauntlet of the First Maker (Artificer) and the Bandolier of the First Slayer (Monster Hunter) have moved to a separate add-on, [The First Relics: Expanded Classes](https://github.com/Yolgonis/the-first-relics-expanded). This module now ships the twelve relics of the Player's Handbook classes. **If your world uses either of those two relics, install and enable the add-on before loading the world with this version**; their progress is kept and their images are repointed.
+- Other modules can now add relics: `src/extension-api.js` exports `TFRRegisterRelic` and the tables an add-on can extend. A registered relic is created, synced, checked for compatibility and smoke-tested like the built-in ones.
+- A relic's form art is looked up beside its icon, in whichever module ships it.
+
 ## v0.11.1
 
 - The README is now a guide: a five-minute quickstart, a worked example from Dormant to Awakened, the GM's tools, what players see, backups and upgrading, and known limits, with screenshots.

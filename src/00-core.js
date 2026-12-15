@@ -1,8 +1,9 @@
 import { TFR_CLOAK_ABILITY_SLOTS_BY_LABEL } from "./24-chat-and-gates.js";
+import { TFRRegisteredRelicData } from "./relics/index.js";
 
 
 export const TFR_MODULE_ID = "the-first-relics";
-export const TFR_VERSION = "0.11.1";
+export const TFR_VERSION = "0.12.0";
 export const TFR_ATTUNEMENT_REFUSAL_FLAG = "refusesAttunement";
 export const TFR_FINAL_FORM_BONUS = 5;
 export const TFR_FINAL_FORM_CHARGES = 15;
@@ -36,7 +37,7 @@ export const TFR_RELIC_LOCKS = new Map();
  * @param {object} [data]          Values for {placeholders}.
  * @returns {string}
  */
-/** A class name with its indefinite article: "a Ranger", "an Artificer". */
+/** A class name with its indefinite article: "a Ranger", "an Oracle". */
 export function TFRWithArticle(name) {
   const text = String(name || "").trim();
   return `${/^[aeiou]/i.test(text) ? "an" : "a"} ${text}`;
@@ -150,7 +151,8 @@ export async function TFRLoadCanonicalRelics() {
       TFR_CANONICAL_RELICS_PROMISE = null; // let the next call retry
       throw error;
     });
-  return structuredClone(await TFR_CANONICAL_RELICS_PROMISE);
+  // Relics registered by add-on modules follow the ones that ship with this module.
+  return [...structuredClone(await TFR_CANONICAL_RELICS_PROMISE), ...TFRRegisteredRelicData()];
 }
 
 const TFR_CONTENT_OVERLAY_PROMISES = new Map();

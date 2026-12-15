@@ -9,6 +9,9 @@ import {
   TFRDamageRollKind
 } from "../src/27-passive-triggers.js";
 import { TFR_RELIC_DEFINITIONS } from "../src/relics/index.js";
+import { FIXTURE_ID, registerFixtureRelic } from "./fixture-relic.mjs";
+
+registerFixtureRelic(); // the only relic here with an own-turn rider
 
 const MODULE = "the-first-relics";
 const read = (object, path) => path.split(".").reduce((value, key) => value?.[key], object);
@@ -49,16 +52,16 @@ test("each kind of rider applies to the right rolls only", () => {
     melee: TFRDamageRollKind(weaponAttack({})),
     ranged: TFRDamageRollKind(weaponAttack({}, "rwak")),
     warlock: TFRDamageRollKind(spellDamage({}, { sourceItem: "class:warlock" })),
-    artificer: TFRDamageRollKind(spellDamage({}, { sourceItem: "class:artificer" })),
+    druid: TFRDamageRollKind(spellDamage({}, { sourceItem: "class:druid" })),
     other: TFRDamageRollKind(spellDamage({}, { sourceItem: "class:wizard" })),
     heal: TFRDamageRollKind(spellDamage({}, { type: "heal" }))
   };
-  const applies = on => Object.keys(kinds).filter(name => TFRAvatarRiderApplies({ on, classSpell: "artificer" }, kinds[name]));
+  const applies = on => Object.keys(kinds).filter(name => TFRAvatarRiderApplies({ on, classSpell: "druid" }, kinds[name]));
   assert.deepEqual(applies("melee-weapon"), ["melee"]);
   assert.deepEqual(applies("weapon"), ["melee", "ranged"]);
   assert.deepEqual(applies("warlock"), ["warlock"]);
-  assert.deepEqual(applies("attack-or-class-spell"), ["melee", "ranged", "artificer"]);
-  assert.deepEqual(applies("any"), ["melee", "ranged", "warlock", "artificer", "other"], "never healing");
+  assert.deepEqual(applies("attack-or-class-spell"), ["melee", "ranged", "druid"]);
+  assert.deepEqual(applies("any"), ["melee", "ranged", "warlock", "druid", "other"], "never healing");
   assert.deepEqual(applies("something-else"), []);
 });
 
@@ -112,7 +115,7 @@ test("a once-per-turn rider applies once per turn in combat", () => {
 });
 
 test("an own-turn rider waits for the bearer's turn", () => {
-  const hunter = bearer("bandolier_first_slayer", "Bandolier of the First Slayer");
+  const hunter = bearer(FIXTURE_ID, "Sigil of the Fixture");
   const other = { name: "Other" };
   game.combat = { id: "c2", round: 1, turn: 0, started: true, combatant: { actor: other }, combatants: [{ actor: hunter }, { actor: other }] };
   assert.deepEqual(rolled(weaponAttack(hunter)), ["1d8"], "not on another creature's turn");

@@ -10,5 +10,6 @@
 import { registeredHooks } from "../tests/foundry-stub.mjs";
 
 await import(new URL("../scripts/the-first-relics.js", import.meta.url));
+await import(new URL("../src/extension-api.js", import.meta.url)); // every name add-ons import must exist
 if (!registeredHooks.includes("ready")) throw new Error("The ready hook was not registered.");
 console.log(`Loaded. Hooks registered at load: ${[...new Set(registeredHooks)].join(", ")}.`);

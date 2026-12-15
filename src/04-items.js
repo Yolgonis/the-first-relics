@@ -1,5 +1,5 @@
 import "./03-activities.js"; // keeps the original load order
-import { TFRRelicTable } from "./relics/index.js";
+import { TFROnRelicsRegistered, TFRRelicTable } from "./relics/index.js";
 import {
   TFRContentScoped,
   TFRLoadRelics,
@@ -244,6 +244,12 @@ function TFRAuraEffectsActive() {
  */
 export const TFR_PASSIVE_TRIGGERS = TFRRelicTable("passiveTriggers");
 
+// Both tables are built when this part loads; a relic registered later by an add-on is merged in.
+TFROnRelicsRegistered(() => {
+  Object.assign(TFR_PASSIVE_EFFECTS, TFRRelicTable("passiveEffects"));
+  Object.assign(TFR_PASSIVE_TRIGGERS, TFRRelicTable("passiveTriggers"));
+});
+
 /** Number of passive features unlocked at a stage; the description shows the same ones. */
 export function TFRUnlockedPassiveCount(stage) {
   return stage === "dormant" ? 2 : stage === "awakened" ? 3 : 4;
@@ -261,6 +267,8 @@ export function TFRPassiveAutomationAny(relicId, index) {
 
 export function TFRPassiveAutomationNote(automation) {
   if (automation?.aura) return TFRT("Automated as an aura with the Aura Effects module.");
+  // An add-on relic writes its own note.
+  if (automation?.noteText) return String(automation.noteText);
   switch (automation?.note) {
     case "speedOnly": return TFRT("Speed is automated; jump distance is GM-resolved.");
     case "meleeWeapon": return TFRT("Automated for all melee weapon attacks.");
@@ -278,8 +286,6 @@ export function TFRPassiveAutomationNote(automation) {
     case "scholar": return TFRT("Arcana and History are automated; Investigation is GM-resolved.");
     case "banner": return TFRT("When combat starts, the GM chooses the allies.");
     case "rage": return TFRT("Automated while a Rage effect is active.");
-    case "artificerSpells": return TFRT("Automated for Artificer spells; replicated magic items and the Spell-Storing Item are GM-resolved.");
-    case "initiativeOnly": return TFRT("Initiative is automated; the knowledge checks are GM-resolved.");
     case "borrowed": return TFRT("Automated for warlock spells and Eldritch Blast; pact weapons are GM-resolved.");
     default: return TFRT("Automated.");
   }
@@ -381,14 +387,25 @@ export async function TFRSyncAllPassiveEffects() {
 }
 
 /** True when the item still shows art shipped with the module, so a GM's own image is never replaced. */
+// Art shipped by this module or by one of its add-ons (module ids that start with this module's id).
+// A literal, because this part can load before 00-core has finished (TFR_MODULE_ID is not set yet).
+const TFR_MODULE_ART = /^modules\/the-first-relics[^/]*\/art\/icons\//;
+const TFR_MOVED_ART = new Map();
+
+/** Tells the art sync that a file now lives somewhere else (an add-on that took over a relic's art). */
+export function TFRRegisterMovedArt(from, to) {
+  TFR_MOVED_ART.set(String(from), String(to));
+}
+
 function TFRUsesModuleArt(item) {
-  return String(item?.img || "").startsWith(`modules/${TFR_MODULE_ID}/art/icons/`);
+  return TFR_MODULE_ART.test(String(item?.img || ""));
 }
 
 /** Module art shipped as PNG before 0.8.1 is now WebP; other paths are returned unchanged. */
 export function TFRCurrentModuleArt(path) {
   const text = String(path || "");
-  return text.startsWith(`modules/${TFR_MODULE_ID}/art/icons/`) ? text.replace(/\.png$/, ".webp") : text;
+  if (TFR_MOVED_ART.has(text)) return TFR_MOVED_ART.get(text);
+  return TFR_MODULE_ART.test(text) ? text.replace(/\.png$/, ".webp") : text;
 }
 
 /**

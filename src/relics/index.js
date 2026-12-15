@@ -14,8 +14,6 @@ import heartYggdrasil from "./heart-yggdrasil.js";
 import vestmentsFirstSaint from "./vestments-first-saint.js";
 import bloodFirstDragon from "./blood-first-dragon.js";
 import lyreFirstSong from "./lyre-first-song.js";
-import gauntletFirstMaker from "./gauntlet-first-maker.js";
-import bandolierFirstSlayer from "./bandolier-first-slayer.js";
 
 /** Relic id -> definition, in the order of data/relics.json. */
 export const TFR_RELIC_DEFINITIONS = Object.fromEntries([
@@ -30,10 +28,35 @@ export const TFR_RELIC_DEFINITIONS = Object.fromEntries([
   heartYggdrasil,
   vestmentsFirstSaint,
   bloodFirstDragon,
-  lyreFirstSong,
-  gauntletFirstMaker,
-  bandolierFirstSlayer
+  lyreFirstSong
 ].map(definition => [definition.id, definition]));
+
+const TFR_REGISTERED_RELIC_DATA = [];
+const TFR_RELIC_LISTENERS = [];
+
+/**
+ * Adds a relic from another module. `data` is the relic's entry in the shape of data/relics.json,
+ * `definition` its game definitions in the shape of the files in this folder. Call it while the
+ * add-on's script loads (before Foundry's "init" hook), so the relic exists when the world loads.
+ */
+export function TFRRegisterRelic({ data, definition } = {}) {
+  if (!data?.id || data.id !== definition?.id) throw new Error("The First Relics: a registered relic needs data and a definition with the same id.");
+  TFR_RELIC_DEFINITIONS[data.id] = definition;
+  const index = TFR_REGISTERED_RELIC_DATA.findIndex(relic => relic.id === data.id);
+  if (index >= 0) TFR_REGISTERED_RELIC_DATA[index] = data;
+  else TFR_REGISTERED_RELIC_DATA.push(data);
+  for (const listener of TFR_RELIC_LISTENERS) listener();
+}
+
+/** A copy of the data of every relic registered by another module, in registration order. */
+export function TFRRegisteredRelicData() {
+  return structuredClone(TFR_REGISTERED_RELIC_DATA);
+}
+
+/** Runs `listener` whenever a relic is registered, so tables built from the definitions can be refreshed. */
+export function TFROnRelicsRegistered(listener) {
+  TFR_RELIC_LISTENERS.push(listener);
+}
 
 /**
  * One field of every relic that defines it: relic id -> a fresh copy of that field.

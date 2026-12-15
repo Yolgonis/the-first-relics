@@ -1,10 +1,10 @@
-# The First Relics v0.11.1
+# The First Relics v0.12.0
 
-Fourteen sentient legendary relics for Foundry VTT and the dnd5e system, one for each class. A relic watches what its bearer does, grows from a dull heirloom into a Final Form over a campaign, and tells the bearer what it thinks along the way.
+Twelve sentient legendary relics for Foundry VTT and the dnd5e system, one for each class. A relic watches what its bearer does, grows from a dull heirloom into a Final Form over a campaign, and tells the bearer what it thinks along the way.
 
 ![The four forms of a relic](docs/screenshots/forms.webp)
 
-- **A relic for every class**: the twelve Player's Handbook classes, the Artificer (*Eberron: Forge of the Artificer*) and the Monster Hunter (*Grim Hollow: Player's Guide*). A relic only works for a bearer of its class.
+- **A relic for every class**: Barbarian, Bard, Cleric, Druid, Fighter, Monk, Paladin, Ranger, Rogue, Sorcerer, Warlock and Wizard. A relic only works for a bearer of its class. Relics for other classes can be added by add-on modules; [The First Relics: Expanded Classes](https://github.com/Yolgonis/the-first-relics-expanded) adds two.
 - **Affinity**: each relic has its own list of deeds it approves of and deeds it condemns. The GM awards them, and the relic's Affinity moves between 0 and 1000.
 - **Four forms**: Dormant, Awakened at 300 Affinity, Exalted at 750, and a Final Form at 1000 once the relic's hidden requirements are met. Each form brings a larger bonus, more charges, new abilities and new item art.
 - **A personality**: moods, dreams, memories, a voice, a hidden sorrow and a true name the bearer has to earn.
@@ -33,7 +33,7 @@ Then enable **The First Relics** in your world under **Manage Modules**.
 
 ## Quickstart: your first relic in five minutes
 
-1. **Create the relics.** As GM, click the gem tool in the Token controls to open the Affinity Dashboard, go to **Control Panel** and choose **Create Missing World Items**. Fourteen relic items and a lore journal for the GM appear in the sidebar; every relic starts Dormant.
+1. **Create the relics.** As GM, click the gem tool in the Token controls to open the Affinity Dashboard, go to **Control Panel** and choose **Create Missing World Items**. Twelve relic items and a lore journal for the GM appear in the sidebar; every relic starts Dormant.
 2. **Give one to a character.** Drag the relic of the character's class onto their sheet. The player equips it and attunes to it. A character of another class cannot attune (a GM can override this).
 3. **Play.** The Dormant relic already gives +1 to AC, saving throws, attack rolls, weapon damage and spell save DC, three charges a day, two passives and two abilities on the item sheet.
 4. **Award Affinity when the bearer earns it.** Select the character's token and press **Alt+R**. Type a few letters to find the deed, click it, done.
@@ -44,15 +44,16 @@ Then enable **The First Relics** in your world under **Manage Modules**.
 
 ## An example: from Dormant to Awakened
 
-Tavi, an Artificer, carries the Gauntlet of the First Maker at 255 Affinity.
+Tavi, a Fighter, carries the Aegis of the Dawn at 255 Affinity.
 
-- She solves a deadly trap with an improvised device. The GM presses Alt+R and clicks *Solved a dangerous problem through an unexpected invention* (+25). The Gauntlet is at 280.
-- She passes off a rival's design as her own. *Claimed another maker's work as your own* (−25). Back to 255, and the journal now shows that the relic did not approve.
-- Over the next sessions she earns it back. When an award would take the Gauntlet to 300, the GM is asked first:
+- She steps between a goblin and a stable boy. The GM presses Alt+R and clicks *Protected someone weaker* (+20). The Aegis is at 275.
+- She runs from the wight in the crypt. *Fled from fear* (−15). Down to 260, and the journal now shows that the relic did not approve.
+- She drags a dying companion out of the fire. *Saved an ally from death* (+25), 285.
+- When the next award would take the Aegis to 300, the GM is asked first:
 
 ![Form change confirmation](docs/screenshots/form-change.webp)
 
-- On **Yes** the Gauntlet awakens: the bonus becomes +2, it holds six charges, two new abilities appear on the item, a third passive switches on and the item art changes. Equipped, attuned and spent charges are kept.
+- On **Yes** the Aegis awakens: the bonus becomes +2, it holds six charges, two new abilities appear on the item, a third passive switches on and the item art changes. Equipped, attuned and spent charges are kept.
 - That night the GM sends the relic's first dream from the dashboard. It appears in chat and stays in Tavi's journal:
 
 ![The bearer's journal](docs/screenshots/journal.webp)
@@ -98,9 +99,12 @@ One limit to know: relic progress is world data and the relic texts ship with th
 - **Relic progress belongs to the relic, not the bearer.** Each relic exists once in the world; if two characters carry copies, they share one Affinity.
 - **Some abilities are reminders.** Abilities that depend on a ruling (rerolling another creature's roll, free uses of class features, choosing targets) spend their charges and post what to do; see [the automation page](docs/AUTOMATION.md) for each one.
 - **Outside combat there are no turns**, so "once per turn" bonuses are added to every qualifying roll.
-- **The Monster Hunter and Artificer relics are the least automated**: which creatures count as *studied*, and which items an Artificer made for other characters, are tracked by the GM.
 - **Two triggered passives are not covered by the smoke test** because they need a GM choice or tokens on a scene: Banner of Order and Endless Spring.
 - **English only** for now.
+
+## For add-on authors
+
+Another module can add relics by importing `/modules/the-first-relics/src/extension-api.js` and calling `TFRRegisterRelic({ data, definition })` while its script loads. `data` has the shape of an entry in `data/relics.json`, `definition` the shape of a file in `src/relics/`. The same file exports the tables an add-on can extend (class spell damage passives, combat-start passives, smoke-test scenarios). [Expanded Classes](https://github.com/Yolgonis/the-first-relics-expanded) is a complete example.
 
 ## For macros
 
@@ -119,7 +123,7 @@ await FirstRelics.runSmokeTest()
 
 ## Version
 
-Current public version: `0.11.1`.
+Current public version: `0.12.0`.
 
 See `CHANGELOG.md` for the full history.
 
@@ -127,6 +131,6 @@ See `CHANGELOG.md` for the full history.
 
 The module's code, relic texts and artwork are released under the MIT license; see `LICENSE.md`. The relic art is AI-assisted painted artwork prepared for this module. Issues and pull requests are welcome.
 
-This module is an independent product and is not affiliated with, endorsed or sponsored by Foundry Gaming LLC, Wizards of the Coast, Hasbro, Ghostfire Gaming, or any other rights holder. It contains no rules text from their books: it refers to classes and class features by name so that it can work alongside them, and you need the relevant sourcebook for any class you use it with. *Dungeons & Dragons*, *Eberron* and *Grim Hollow* are trademarks of their respective owners.
+This module is an independent product and is not affiliated with, endorsed or sponsored by Foundry Gaming LLC, Wizards of the Coast, Hasbro, or any other rights holder. It contains no rules text from their books: it refers to classes and class features by name so that it can work alongside them. *Dungeons & Dragons* is a trademark of Wizards of the Coast.
 
 This work includes material taken from the System Reference Document 5.2 ("SRD 5.2") by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD 5.2 is licensed under the Creative Commons Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.

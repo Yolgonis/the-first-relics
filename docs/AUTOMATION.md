@@ -223,39 +223,3 @@ Every relic's universal bonus (AC, saving throws, spell save DC, attack rolls an
 | 4 charges | Chorus of Creation | Spends charges, applies its effect |  |
 | Avatar (8 charges) | First Song Incarnate | Spends charges, applies its effect | Flight, hover and resistances; free and after-success Bardic Inspiration are GM-resolved. |
 | Signature | The First Song | Asks for a save, WIS save, applies its effect, applies charmed |  |
-
-## Gauntlet of the First Maker (Artificer)
-
-| Passive | How | Notes |
-|---|---|---|
-| Maker's Insight | GM | Resolved by the GM. |
-| Restless Workshop | On the event | Automated. |
-| Living Blueprint | GM | Resolved by the GM. |
-| Arcane Calibration | On the event | Automated for Artificer spells; replicated magic items and the Spell-Storing Item are GM-resolved. |
-
-| Cost | Ability | The module | Notes |
-|---|---|---|---|
-| 1 charge | Instant Prototype | Spends charges | Tinker's Magic without a use, plus temporary hit points; GM-resolved. |
-| 2 charges | Overclock | Spends charges | Flash of Genius without a use; GM-resolved. |
-| 3 charges | Reforge | Spends charges | A replicated magic item regains two charges; GM-resolved. |
-| 4 charges | Arcane Vise | Asks for a save, STR save, 8d6, applies restrained | STR save; 8d6 force (half on a success) and Restrained on a failure. |
-| Avatar (8 charges) | Avatar of the First Maker | Spends charges, applies its effect, adds its damage to damage rolls | Flight, hover and force resistance; the force damage is added once on each of your turns to an attack or Artificer spell damage roll. Ally temporary hit points are GM-resolved. |
-| Signature | The Final Design | Once per long rest | Free Overclock once per round; GM-resolved. |
-
-## Bandolier of the First Slayer (Monster Hunter)
-
-| Passive | How | Notes |
-|---|---|---|
-| Annotated Prey | Always on | Initiative is automated; the knowledge checks are GM-resolved. |
-| Opening Read | GM | Resolved by the GM. |
-| Punishing Study | GM | Resolved by the GM. |
-| Expose the Breach | GM | Resolved by the GM. |
-
-| Cost | Ability | The module | Notes |
-|---|---|---|---|
-| 1 charge | Mark the Weakness | Rolls damage, 3d8 | Extra psychic damage on the marked hit against a studied creature; advantage and ignoring resistance are GM-resolved. |
-| 2 charges | Second Response | Spends charges | One additional Studied Response; GM-resolved. |
-| 3 charges | Brace Against the Dark | Spends charges, rolls the save again | Rolls the Intelligence save; Advantage against a studied creature is chosen on the roll. |
-| 4 charges | Killing Ground | Asks for a save, WIS save, applies frightened | WIS save; Frightened and no Reactions on a failure. |
-| Avatar (8 charges) | Avatar of the First Slayer | Spends charges, applies its effect, adds its damage to damage rolls | Flight, hover and psychic resistance; the 1d8 psychic is added once on each of your turns to a weapon damage roll. The additional Studied Response is GM-resolved. |
-| Signature | Name the Beast | Once per long rest | Named creature; GM-resolved. |

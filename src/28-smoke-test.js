@@ -176,18 +176,6 @@ export const TFR_SMOKE_SCENARIOS = {
     1: manual("The GM chooses the allies in a dialog when combat starts."),
     2: regainOnCombat("lay-on-hands", { max: 20, spent: 20, expectSpent: 20 - 5 * SMOKE_BONUS })
   },
-  gauntlet_first_maker: {
-    1: {
-      items: [feature("tinkers-magic", 4, 1)],
-      phase: "combat",
-      run: async lab => {
-        const want = lab.prof + SMOKE_BONUS;
-        const ok = await lab.waitFor(() => Number(lab.item("Smoke feature (tinkers-magic)")?.system.uses.spent) === 0 && Number(lab.actor.system.attributes.hp.temp) === want);
-        return ok ? passed(`Tinker's Magic use restored and ${want} temporary hit points`) : failed(`Tinker's Magic spent uses: ${lab.item("Smoke feature (tinkers-magic)")?.system.uses.spent}, temporary hit points: ${lab.actor.system.attributes.hp.temp}; expected 0 and ${want}`);
-      }
-    },
-    3: classSpellDamage("artificer")
-  },
   girdle_unbroken: {
     0: damageTaken([{ type: "fire", value: 10 }, { type: "slashing", value: 20 }], () => [5, 20 - SMOKE_BONUS], { raging: true }),
     1: regainOnCombat("rage"),
@@ -221,6 +209,12 @@ export const TFR_SMOKE_SCENARIOS = {
     3: classSpellDamage("cleric")
   }
 };
+
+/**
+ * The scenario builders, for add-on relics that add their own entries to TFR_SMOKE_SCENARIOS.
+ * SMOKE_BONUS is the relic bonus of the Exalted test relic, SMOKE_MOD every ability modifier.
+ */
+export const TFRSmokeKinds = { feature, rollItem, regainOnCombat, rollRider, classSpellDamage, damageTaken, tempHpOnCast, manual, passed, failed, SMOKE_BONUS, SMOKE_MOD };
 
 /** Passives that have a hook but no scenario, as "relicId passive N". Empty when coverage is complete. */
 export function TFRUnmappedSmokePassives() {

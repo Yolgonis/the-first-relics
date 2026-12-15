@@ -10,8 +10,8 @@ import { TFR_RELIC_DEFINITIONS } from "../src/relics/index.js";
 const ids = relics.map(relic => relic.id);
 const unique = values => new Set(values).size === values.length;
 
-test("fourteen relics with unique ids, names and classes", () => {
-  assert.equal(relics.length, 14);
+test("twelve relics with unique ids, names and classes", () => {
+  assert.equal(relics.length, 12);
   assert.ok(unique(ids), "ids");
   assert.ok(unique(relics.map(relic => relic.name)), "names");
   assert.ok(unique(relics.map(relic => relic.class)), "classes");

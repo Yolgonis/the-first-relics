@@ -13,7 +13,7 @@ import {
 import { TFRGetRelicById } from "./06-relic-state.js";
 import { TFREscapeHtml } from "./08-affinity-events.js";
 import { TFRChatFlags, TFRResolveActor } from "./11-effect-helpers.js";
-import { TFRApplyTempHp, TFRFeatureWithUses, TFRMonkFocusItem, TFRRegainFeatureUses, TFRRegainFocus, TFRRegainPactSlot, TFRRegainSpellSlot } from "./14-ability-runtime.js";
+import { TFRApplyTempHp, TFRMonkFocusItem, TFRRegainFeatureUses, TFRRegainFocus, TFRRegainPactSlot, TFRRegainSpellSlot } from "./14-ability-runtime.js";
 import { TFRDistanceFeet } from "./19-fey-step.js";
 
 // Event-triggered passive features: combat start, dropping to 0 hit points, long rests, casting
@@ -33,7 +33,7 @@ export function TFRPassiveActive(item, index) {
 }
 
 /** The actor's relic item with an active passive at `index`, or null. */
-function TFRActivePassiveItem(actor, relicId, index) {
+export function TFRActivePassiveItem(actor, relicId, index) {
   const item = actor?.items?.find?.(candidate => candidate.getFlag?.(TFR_MODULE_ID, "relicId") === relicId);
   return item && TFRPassiveActive(item, index) ? item : null;
 }
@@ -69,21 +69,21 @@ function TFRPassiveUsed(item, index) {
   return !!item?.getFlag?.(TFR_MODULE_ID, `passiveUses.p${index}`);
 }
 
-function TFRIsResponsibleGM() {
+export function TFRIsResponsibleGM() {
   return !!game.users?.activeGM?.isSelf;
 }
 
-function TFRProficiency(actor) {
+export function TFRProficiency(actor) {
   return Number(actor?.system?.attributes?.prof) || 0;
 }
 
-async function TFRPassiveRelicBonus(item) {
+export async function TFRPassiveRelicBonus(item) {
   const relic = await TFRGetRelicById(item.getFlag(TFR_MODULE_ID, "relicId"));
   return Number(TFRGetStageData(relic, TFRRelicItemStage(item), TFRRelicItemSignatureUnlocked(item))?.bonus) || 1;
 }
 
 /** Posts a short chat card naming the passive that just triggered. */
-async function TFRPassiveChat(actor, item, index, text) {
+export async function TFRPassiveChat(actor, item, index, text) {
   const relic = await TFRGetRelicById(item.getFlag(TFR_MODULE_ID, "relicId"));
   const passive = TFRPassiveName(relic?.features?.passives?.[index]) || item.name;
   return ChatMessage.create({
@@ -114,18 +114,13 @@ function TFRTokenCenterPoint(token) {
   return { x: (doc?.x || 0) + ((doc?.width || 1) * size) / 2, y: (doc?.y || 0) + ((doc?.height || 1) * size) / 2 };
 }
 
-// ---- Combat start: Restless Workshop, Unseen Hunter (Umbral Veil), Prepared Mind, Wellspring, King's Mercy, Endless Seasons, Endless Refrain, Undying Fury, Second Dawn, Pact Reservoir, Font of Divinity ----
+// ---- Combat start: Unseen Hunter (Umbral Veil), Prepared Mind, Wellspring, King's Mercy, Endless Seasons, Endless Refrain, Undying Fury, Second Dawn, Pact Reservoir, Font of Divinity ----
 
 /**
- * The feature Restless Workshop restores: Flash of Genius when the bearer has it and no uses
- * remain, otherwise Tinker's Magic if a use is spent. Null when neither needs a use.
+ * Combat-start passives of add-on relics: each entry is an async function (actor, combat) that is
+ * called for every actor in a combat when it starts, after the built-in ones.
  */
-export function TFRRestlessWorkshopFeature(actor) {
-  const spent = identifier => Number(TFRFeatureWithUses(actor, identifier)?.system.uses.spent) || 0;
-  const flash = TFRFeatureWithUses(actor, "flash-of-genius");
-  if (flash && spent("flash-of-genius") >= (Number(flash.system.uses.max) || 0)) return "flash-of-genius";
-  return spent("tinkers-magic") > 0 ? "tinkers-magic" : null;
-}
+export const TFR_COMBAT_START_PASSIVES = [];
 
 async function TFRStartCombatPassives(combat) {
   const actors = new Map();
@@ -226,18 +221,8 @@ async function TFRStartCombatPassives(combat) {
       if (regained) await TFRPassiveChat(actor, font, 2, TFRT("{actor} regains a use of Channel Divinity.", { actor: TFREscapeHtml(actor.name) }));
     }
 
-    // Restless Workshop (Gauntlet of the First Maker): temporary hit points, and one use of Tinker's
-    // Magic back at initiative, or of Flash of Genius when none of its uses remain.
-    const workshop = TFRActivePassiveItem(actor, "gauntlet_first_maker", 1);
-    if (workshop) {
-      await TFRApplyTempHp(actor, TFRProficiency(actor) + await TFRPassiveRelicBonus(workshop), TFRT("Restless Workshop"));
-      const identifier = TFRRestlessWorkshopFeature(actor);
-      const regained = identifier ? await TFRRegainFeatureUses(actor, identifier, 1, TFRT("Restless Workshop")) : 0;
-      if (regained) {
-        await TFRPassiveChat(actor, workshop, 1, identifier === "flash-of-genius"
-          ? TFRT("{actor} regains a use of Flash of Genius.", { actor: TFREscapeHtml(actor.name) })
-          : TFRT("{actor} regains a use of Tinker's Magic.", { actor: TFREscapeHtml(actor.name) }));
-      }
+    for (const passive of TFR_COMBAT_START_PASSIVES) {
+      try { await passive(actor, combat); } catch (error) { console.warn("The First Relics | An add-on combat-start passive failed.", error); }
     }
   }
 }
@@ -441,15 +426,16 @@ export function TFRSpellSourceClass(spell) {
   return subclass?.system?.classIdentifier || "";
 }
 
-/** Spell damage passives: once per turn, the ability modifier + relic bonus on a spell of that class. */
-const TFR_SPELL_DAMAGE_PASSIVES = [
+/**
+ * Spell damage passives: once per turn, the ability modifier + relic bonus on a spell of that class.
+ * An add-on relic may push its own entry; `healing: true` makes it apply to healing rolls as well.
+ */
+export const TFR_SPELL_DAMAGE_PASSIVES = [
   { relicId: "mantle_first_seer", index: 3, sourceClass: "wizard", ability: "int", flag: "arcaneEdgeTurn" },
   { relicId: "blood_first_dragon", index: 3, sourceClass: "sorcerer", ability: "cha", flag: "elementalWrathTurn" },
   { relicId: "heart_yggdrasil", index: 3, sourceClass: "druid", ability: "wis", flag: "primalWrathTurn" },
   { relicId: "lyre_first_song", index: 3, sourceClass: "bard", ability: "cha", flag: "dissonantEdgeTurn" },
-  { relicId: "vestments_first_saint", index: 3, sourceClass: "cleric", ability: "wis", flag: "radiantSermonTurn" },
-  // Arcane Calibration also applies to healing an Artificer spell restores.
-  { relicId: "gauntlet_first_maker", index: 3, sourceClass: "artificer", ability: "int", flag: "arcaneCalibrationTurn", healing: true }
+  { relicId: "vestments_first_saint", index: 3, sourceClass: "cleric", ability: "wis", flag: "radiantSermonTurn" }
 ];
 
 export function TFRAddSpellDamagePassive(config) {

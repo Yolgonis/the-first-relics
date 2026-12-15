@@ -78,7 +78,7 @@ test("an effect key that stops changing the actor is reported with the relic tha
   assert.ok(result.ineffective.length >= 2, "flight speeds of 30 and 40 feet");
   assert.ok(result.ineffective.every(change => change.key === "system.attributes.movement.fly"));
   const sources = result.ineffective.map(change => change.source).join(", ");
-  for (const relicId of ["girdle_unbroken avatar", "gauntlet_first_maker avatar", "cloak_shadowfell avatar"]) assert.ok(sources.includes(relicId), relicId);
+  for (const relicId of ["girdle_unbroken avatar", "chains_patron avatar", "cloak_shadowfell avatar"]) assert.ok(sources.includes(relicId), relicId);
 });
 
 test("every relic effect change is collected once with its source", () => {
@@ -86,6 +86,6 @@ test("every relic effect change is collected once with its source", () => {
   assert.ok(changes.length > 50);
   assert.ok(changes.every(change => change.key.startsWith("system.") && change.value !== "" && change.source));
   assert.ok(changes.some(change => change.source === "universal relic bonus"));
-  assert.ok(changes.some(change => change.key === "system.attributes.init.bonus" && change.source.startsWith("bandolier_first_slayer")));
+  assert.ok(changes.some(change => change.key === "system.attributes.concentration.bonuses.save" && change.source.startsWith("mantle_first_seer")));
   assert.ok(!changes.some(change => change.value.includes("{bonus}")));
 });

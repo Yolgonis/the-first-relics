@@ -15,9 +15,9 @@ import {
   TFRPreventDropToZero,
   TFRPrimalHideDamage,
   TFRReduceRagingDamage,
-  TFRRestlessWorkshopFeature,
   TFRSpellSourceClass,
-  TFRUnbrokenMark
+  TFRUnbrokenMark,
+  TFR_SPELL_DAMAGE_PASSIVES
 } from "../src/27-passive-triggers.js";
 
 const MODULE = "the-first-relics";
@@ -263,28 +263,23 @@ test("the passive status diagnostic reports every passive of every relic item", 
   assert.ok(status.every(row => row.raging));
 });
 
-test("Arcane Calibration adds to Artificer spell damage and healing", () => {
-  const maker = () => actor([relicItem("gauntlet_first_maker", { bonus: 3 })], { system: { abilities: { int: { mod: 4 } } } });
-  const bolt = damageRoll({ type: "damage", item: spell("fire-bolt", "artificer"), actor: maker() }, ["1d10"]);
-  TFRAddSpellDamagePassive(bolt);
-  assert.deepEqual(bolt.rolls[0].parts, ["1d10", "7"]);
-  const cure = damageRoll({ type: "heal", item: spell("cure-wounds", "artificer"), actor: maker() }, ["2d8"]);
-  TFRAddSpellDamagePassive(cure);
-  assert.deepEqual(cure.rolls[0].parts, ["2d8", "7"], "healing counts for the Gauntlet");
-  const awakened = actor([relicItem("gauntlet_first_maker", { stage: "awakened" })], { system: { abilities: { int: { mod: 4 } } } });
-  const early = damageRoll({ type: "damage", item: spell("fire-bolt", "artificer"), actor: awakened }, ["1d10"]);
-  TFRAddSpellDamagePassive(early);
-  assert.deepEqual(early.rolls[0].parts, ["1d10"], "the fourth passive needs Exalted");
-});
-
-test("Restless Workshop restores Flash of Genius only when it is empty, otherwise Tinker's Magic", () => {
-  const feature = (identifier, spent, max) => ({ system: { identifier, uses: { spent, max } } });
-  const bearer = (...items) => ({ items });
-  assert.equal(TFRRestlessWorkshopFeature(bearer(feature("tinkers-magic", 2, 4), feature("flash-of-genius", 4, 4))), "flash-of-genius");
-  assert.equal(TFRRestlessWorkshopFeature(bearer(feature("tinkers-magic", 2, 4), feature("flash-of-genius", 3, 4))), "tinkers-magic");
-  assert.equal(TFRRestlessWorkshopFeature(bearer(feature("tinkers-magic", 1, 4))), "tinkers-magic", "below level 7 there is no Flash of Genius");
-  assert.equal(TFRRestlessWorkshopFeature(bearer(feature("tinkers-magic", 0, 4), feature("flash-of-genius", 1, 4))), null, "nothing to restore");
-  assert.equal(TFRRestlessWorkshopFeature(bearer()), null);
+test("an add-on's spell damage passive is used, and can cover healing", () => {
+  TFR_SPELL_DAMAGE_PASSIVES.push({ relicId: "fixture_relic", index: 3, sourceClass: "oracle-knight", ability: "int", flag: "fixtureTurn", healing: true });
+  try {
+    const knight = () => actor([relicItem("fixture_relic", { bonus: 3 })], { system: { abilities: { int: { mod: 4 } } } });
+    const bolt = damageRoll({ type: "damage", item: spell("fire-bolt", "oracle-knight"), actor: knight() }, ["1d10"]);
+    TFRAddSpellDamagePassive(bolt);
+    assert.deepEqual(bolt.rolls[0].parts, ["1d10", "7"]);
+    const cure = damageRoll({ type: "heal", item: spell("cure-wounds", "oracle-knight"), actor: knight() }, ["2d8"]);
+    TFRAddSpellDamagePassive(cure);
+    assert.deepEqual(cure.rolls[0].parts, ["2d8", "7"], "healing counts when the entry says so");
+    const awakened = actor([relicItem("fixture_relic", { stage: "awakened" })], { system: { abilities: { int: { mod: 4 } } } });
+    const early = damageRoll({ type: "damage", item: spell("fire-bolt", "oracle-knight"), actor: awakened }, ["1d10"]);
+    TFRAddSpellDamagePassive(early);
+    assert.deepEqual(early.rolls[0].parts, ["1d10"], "the fourth passive needs Exalted");
+  } finally {
+    TFR_SPELL_DAMAGE_PASSIVES.pop();
+  }
 });
 
 test("a spell's class is read from dnd5e 6 sourceItem, including subclass spells", () => {

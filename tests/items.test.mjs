@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { relics, repoFileExists } from "./foundry-stub.mjs";
+import { registerFixtureRelic } from "./fixture-relic.mjs";
 import { TFR_FINAL_FORM_BONUS, TFR_FINAL_FORM_CHARGES, TFR_MODULE_ID } from "../src/00-core.js";
 import { TFRAttunementForStage, TFRRelicStageImage } from "../src/01-stages-and-text.js";
 import { TFRBuildDescription, TFRBuildNativeActivityEffects, TFRGetAbilityDefinition } from "../src/03-activities.js";
@@ -152,9 +153,12 @@ test("every image a built item or its effects use exists", () => {
   }
 });
 
+// ---- Features only add-on relics use, exercised through a registered fixture relic ----
+
+const fixture = registerFixtureRelic().data;
+
 test("a save ability with damage dice deals them on a failed save and half on a success", () => {
-  const gauntlet = relics.find(relic => relic.id === "gauntlet_first_maker");
-  const vise = TFRBuildItem(gauntlet, "awakened", 1, false).system.activities.active4;
+  const vise = TFRBuildItem(fixture, "awakened", 1, false).system.activities.active4;
   assert.equal(vise.type, "save");
   assert.equal(vise.save.ability, "str");
   assert.equal(vise.damage.onSave, "half");
@@ -164,22 +168,28 @@ test("a save ability with damage dice deals them on a failed save and half on a 
 });
 
 test("the attunement line uses the right article for the class", () => {
-  const line = id => TFRBuildDescription(relics.find(relic => relic.id === id), "dormant", false).match(/requires attunement by [^<]+/)[0];
-  assert.equal(line("gauntlet_first_maker"), "requires attunement by an Artificer");
-  assert.equal(line("bandolier_first_slayer"), "requires attunement by a Monster Hunter");
-  assert.equal(line("girdle_unbroken"), "requires attunement by a Barbarian");
+  const line = relic => TFRBuildDescription(relic, "dormant", false).match(/requires attunement by [^<]+/)[0];
+  assert.equal(line(fixture), "requires attunement by an Oracle Knight");
+  assert.equal(line(relics.find(relic => relic.id === "girdle_unbroken")), "requires attunement by a Barbarian");
 });
 
 test("relics of classes without spellcasting use their own save DC formula", () => {
-  const dc = (id, stage, signature = false) => TFRBuildItem(relics.find(relic => relic.id === id), stage, 1, signature).system.activities.active4.save.dc;
-  assert.deepEqual(dc("bandolier_first_slayer", "awakened"), { calculation: "", formula: "8 + @prof + @abilities.int.mod + 2" });
-  assert.deepEqual(dc("bandolier_first_slayer", "exalted", true), { calculation: "", formula: "8 + @prof + @abilities.int.mod + 5" });
-  assert.deepEqual(dc("girdle_unbroken", "exalted"), { calculation: "", formula: "8 + @prof + @abilities.str.mod + 3" });
-  assert.deepEqual(dc("gauntlet_first_maker", "awakened"), { calculation: "spellcasting", formula: "" }, "casters keep their spell save DC");
+  const dc = (relic, slot, stage, signature = false) => TFRBuildItem(relic, stage, 1, signature).system.activities[slot].save.dc;
+  const core = id => relics.find(relic => relic.id === id);
+  assert.deepEqual(dc(fixture, "active4", "awakened"), { calculation: "", formula: "8 + @prof + @abilities.int.mod + 2" });
+  assert.deepEqual(dc(fixture, "active4", "exalted", true), { calculation: "", formula: "8 + @prof + @abilities.int.mod + 5" });
+  assert.deepEqual(dc(core("girdle_unbroken"), "active4", "exalted"), { calculation: "", formula: "8 + @prof + @abilities.str.mod + 3" });
+  assert.deepEqual(dc(core("chains_patron"), "active3", "awakened"), { calculation: "spellcasting", formula: "" }, "casters keep their spell save DC");
 });
 
 test("an Exalted relic's description still names its class", () => {
-  const text = TFRBuildDescription(relics.find(relic => relic.id === "gauntlet_first_maker"), "exalted", false);
-  assert.ok(text.includes("Artifact, usable only by an Artificer"));
-  assert.ok(text.includes("it answers only to an Artificer"));
+  const text = TFRBuildDescription(fixture, "exalted", false);
+  assert.ok(text.includes("Artifact, usable only by an Oracle Knight"));
+  assert.ok(text.includes("it answers only to an Oracle Knight"));
+});
+
+test("an add-on relic's item art comes from the add-on's own folder", () => {
+  for (const [stage, signature, form] of [["dormant", false, "dormant"], ["awakened", false, "awakened"], ["exalted", true, "final-form"]]) {
+    assert.equal(TFRBuildItem(fixture, stage, 1, signature).img, `modules/the-first-relics-fixture/art/icons/stages/sigil-fixture/${form}.webp`);
+  }
 });

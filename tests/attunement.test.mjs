@@ -74,9 +74,9 @@ test("other updates and non-relic items are ignored", () => {
 });
 
 test("class names with spaces match the class identifier slug", () => {
-  assert.equal(TFRActorHasClass(actor("Hunter", "monster-hunter"), "Monster Hunter"), true);
-  assert.equal(TFRActorHasClass(actor("Tinker", "artificer"), "Artificer"), true);
-  assert.equal(TFRActorHasClass(actor("Tinker", "artificer"), "Monster Hunter"), false);
+  assert.equal(TFRActorHasClass(actor("Knight", "oracle-knight"), "Oracle Knight"), true);
+  assert.equal(TFRActorHasClass(actor("Mage", "wizard"), "Wizard"), true);
+  assert.equal(TFRActorHasClass(actor("Mage", "wizard"), "Oracle Knight"), false);
 });
 
 // A relic item on an actor, with the stage flag and attunement fields the class rules read.
@@ -97,7 +97,6 @@ test("an Exalted relic stops requiring attunement only for a bearer of its class
   assert.equal(TFRAttunementForItem(carried("girdle_unbroken", barbarian, { stage: "awakened" })), "required");
   assert.equal(TFRAttunementForItem(carried("girdle_unbroken", barbarian, { stage: "exalted" })), "");
   assert.equal(TFRAttunementForItem(carried("girdle_unbroken", wizard, { stage: "exalted" })), "required", "another class always needs attunement");
-  assert.equal(TFRAttunementForItem(carried("bandolier_first_slayer", actor("Hunter", "monster-hunter"), { stage: "exalted" })), "");
 });
 
 test("a relic placed on an actor takes the requirement that fits the bearer", () => {

@@ -223,7 +223,7 @@ export async function TFRSetRelicAttunementRefusal(relicId, refuses = true) {
 const TFR_RELIC_CLASSES = new Map();
 
 export function TFRActorHasClass(actor, className) {
-  // dnd5e class identifiers are slugs: "Monster Hunter" is "monster-hunter".
+  // dnd5e class identifiers are slugs: a class named "Oracle Knight" is "oracle-knight".
   const identifier = String(className).trim().toLowerCase().replace(/\s+/g, "-");
   return Object.keys(actor?.classes || {}).includes(identifier)
     || !!actor?.items?.some(item => item.type === "class" && (item.system?.identifier === identifier || item.name === className));
