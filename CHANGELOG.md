@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.9.9
+
+- Awarding Affinity no longer rebuilds the relic item unless the relic changes form. Before, every Affinity change deleted and recreated the item on the character, even a +10 that crossed no threshold.
+- The GM is now asked before an Affinity change moves a relic to another form, and is shown the new bonus and charges, the abilities unlocked or locked again, and who carries the relic. This also stops a Final Form from being announced in chat by accident. Macros can pass `{ confirm: false }`.
+- Relic progress is backed up: the last 30 entries replaced by an Affinity change are kept (`FirstRelics.listProgressBackups()`, `FirstRelics.restoreProgressBackup(index)`), and everything can be exported to a JSON file from the GM Control Panel and imported again (`FirstRelics.exportProgress()`, `FirstRelics.importProgress(text)`).
+- Two Affinity awards made at almost the same moment are now both counted; before, the second could overwrite the first.
+
 ## v0.9.8
 
 - New **Compatibility Smoke Test** (GM Control Panel, or `FirstRelics.runSmokeTest()`). After a Foundry or dnd5e update it runs the real workflow behind each of the 34 hook-driven passives on temporary characters and reports what passed, failed, was skipped or needs a manual look. Two passives stay manual: Banner of Order (the GM picks allies in a dialog) and Endless Spring (needs tokens on a scene).

@@ -1,4 +1,4 @@
-# The First Relics v0.9.8
+# The First Relics v0.9.9
 
 The First Relics is a Foundry VTT module for dnd5e campaigns. It adds fourteen evolving legendary relics with affinity progression, staged powers, true-name unlocks, GM dashboard tools, dnd5e activities, and custom item art.
 
@@ -57,6 +57,16 @@ If you are replacing an older copy of the module, rebuild existing relic item co
 await FirstRelics.syncAllInventoryStages()
 ```
 
+## Relic Progress and Backups
+
+A relic's Affinity, timeline, requirements, dreams and memories are world data. Three things protect them:
+
+- When an Affinity change would move a relic to another form (for example 299 to 300), the GM is asked first and shown what changes: the bonus, the charges, the abilities unlocked or locked again, and who carries the relic. Declining leaves everything as it was.
+- The module remembers the last 30 progress entries that an Affinity change replaced. `FirstRelics.listProgressBackups()` lists them and `await FirstRelics.restoreProgressBackup(0)` puts the newest one back.
+- **Export Relic Progress** in the GM Control Panel (or `FirstRelics.exportProgress()`) saves everything as a JSON file. `await FirstRelics.importProgress(text)` reads such a file back and brings every relic item to the form its imported Affinity calls for.
+
+A relic item is only rebuilt when its form changes. Awarding Affinity inside one form no longer touches the item on the character.
+
 ## After a System Update
 
 When a GM loads the world, the module checks that the installed dnd5e version still has every actor and item field it relies on and that every relic effect still changes the character it is applied to. If the system renamed or removed something, the GM gets a warning instead of a relic feature silently switching off. To see the full report at any time:
@@ -79,7 +89,7 @@ A clean public build should report `RELEASE READY`.
 
 ## Version
 
-Current public version: `0.9.8`.
+Current public version: `0.9.9`.
 
 See `CHANGELOG.md` for the full development history.
 

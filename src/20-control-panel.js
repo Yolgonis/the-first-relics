@@ -154,6 +154,7 @@ export function TFRControlPanelHtmlV2() {
           <p>${TFRT("Console reports for generated relic data.")}</p>
         </div>
         <div class="tfr-control-grid">
+          ${TFRControlButton("exportProgress", "fa-solid fa-file-export", TFRT("Export Relic Progress"), TFRT("Saves every relic's Affinity, timeline, requirements, dreams and memories as a JSON file you can import again."))}
           ${TFRControlButton("runSmokeTest", "fa-solid fa-vial-circle-check", TFRT("Compatibility Smoke Test"), TFRT("After a Foundry or dnd5e update: runs every hook-driven passive on temporary characters and reports what no longer works."))}
           ${TFRControlButton("runDiagnostics", "fa-solid fa-stethoscope", TFRT("Run Diagnostics"), TFRT("General module health report."))}
           ${TFRControlButton("runPlaytestHealthCheck", "fa-solid fa-heart-pulse", TFRT("Playtest Health Check"), TFRT("Runs diagnostics, QA matrix, runtime coverage, and test lab audits."))}
@@ -213,6 +214,7 @@ async function TFRRunControlPanelAction(action, context = {}) {
 
     if (action === "runDiagnostics") return await TFRRunDiagnostics();
     if (action === "runPlaytestHealthCheck") return await TFRRunPlaytestHealthCheck();
+    if (action === "exportProgress") return globalThis.FirstRelics?.exportProgress?.();
     if (action === "runSmokeTest") return await globalThis.FirstRelics?.runSmokeTest?.(); // defined in 28-smoke-test.js, loaded after this part
     if (action === "runReleaseCheck" || action === "runReleaseCandidateCheck") return await TFRRunReleaseCandidateCheck();
     if (action === "auditRelicQAMatrix") return await TFRAuditRelicQAMatrix();

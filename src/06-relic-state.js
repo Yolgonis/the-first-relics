@@ -19,16 +19,18 @@ import {
   TFRSealTrueNameText,
   TFRTrueNameLeaks
 } from "./01-stages-and-text.js";
-import { TFRBuildDescription } from "./03-activities.js";
+import { TFRBuildDescription, TFRGetAbilityDefinition } from "./03-activities.js";
 import {
   TFRBuildItem,
   TFRHasUniversalRelicBonus,
   TFRRelicBonusEffect,
   TFRRelicItemSignatureUnlocked,
   TFRRelicItemStage,
+  TFRUnlockedActivitySlots,
   TFRUpdateRelicItem
 } from "./04-items.js";
 import { TFRDeleteFeatureItems } from "./22-feature-items.js";
+import { TFREscapeHtml } from "./08-affinity-events.js";
 
 export async function TFRInitActorRelicData(actor, relicId) {
   if (!game.user.isGM || !actor) return;
@@ -77,6 +79,15 @@ export function TFRRegisterWorldState() {
     config: false,
     type: Object,
     default: {}
+  });
+
+  // The last relic progress entries replaced by an affinity change, newest first (see TFRBackupRelicProgress).
+  game.settings.register("the-first-relics", "relicProgressBackups", {
+    name: "Relic Progress Backups",
+    scope: "world",
+    config: false,
+    type: Array,
+    default: []
   });
 
   game.settings.register("the-first-relics", "testLabBackupState", {
@@ -183,10 +194,10 @@ export async function TFRSetRelicState(relicId, data) {
   return data;
 }
 
-export async function TFRAdjustRelicAffinity(relicId, delta, reason = "") {
-  const data = await TFRGetRelicState(relicId);
-  const value = Math.clamp((Number(data.value) || 0) + Number(delta || 0), 0, 1000);
-  return TFRSetRelicAffinity(relicId, value, reason || `Adjusted by ${delta}`);
+/** Adds `delta` to a relic's Affinity. The current value is read inside the lock, so two quick awards both count. */
+export async function TFRAdjustRelicAffinity(relicId, delta, reason = "", options = {}) {
+  await TFR_STARTUP_SYNC;
+  return TFRWithAffinityLock(relicId, () => TFRSetRelicAffinityNow(relicId, current => current + Number(delta || 0), reason || `Adjusted by ${delta}`, options));
 }
 
 
@@ -471,12 +482,21 @@ export async function TFRSyncFinalFormItems() {
   return rows;
 }
 
-export async function TFRUpdateAllRelicCopies(relic, stage, signatureUnlocked = false) {
+/**
+ * Rebuilds every copy of a relic at a stage. With `force: false`, copies that are already at that
+ * stage are left alone: rebuilding replaces the item, so it is only done when something changes.
+ */
+export async function TFRUpdateAllRelicCopies(relic, stage, signatureUnlocked = false, { force = true } = {}) {
   await TFR_STARTUP_SYNC;
-  return TFRWithRelicLock(relic.id, () => TFRUpdateAllRelicCopiesNow(relic, stage, signatureUnlocked));
+  return TFRWithRelicLock(relic.id, () => TFRUpdateAllRelicCopiesNow(relic, stage, signatureUnlocked, force));
 }
 
-async function TFRUpdateAllRelicCopiesNow(relic, stage, signatureUnlocked) {
+/** True when the item already is the relic at this stage and signature state. */
+export function TFRRelicCopyIsAtStage(item, stage, signatureUnlocked = false) {
+  return TFRRelicItemStage(item) === stage && TFRRelicItemSignatureUnlocked(item) === !!signatureUnlocked;
+}
+
+async function TFRUpdateAllRelicCopiesNow(relic, stage, signatureUnlocked, force = true) {
   // Copies are looked up inside the lock, after any earlier rebuild replaced them.
   const copies = TFRFindAllRelicItemCopies(relic);
   if (!copies.length) {
@@ -486,6 +506,7 @@ async function TFRUpdateAllRelicCopiesNow(relic, stage, signatureUnlocked) {
 
   const updated = [];
   for (const item of copies) {
+    if (!force && TFRRelicCopyIsAtStage(item, stage, signatureUnlocked)) continue;
     // Do not call setFlag before rebuilding: with stale dnd5e Activity documents even a flag-only
     // update can trigger data preparation and throw cachedSpell errors. The rebuild writes the flag
     // into fresh item data atomically.
@@ -497,21 +518,90 @@ async function TFRUpdateAllRelicCopiesNow(relic, stage, signatureUnlocked) {
 }
 
 
-export async function TFRSetRelicAffinity(relicId, value, reason = "") {
+const TFR_AFFINITY_LOCKS = new Map();
+
+/** Runs fn after every earlier affinity change of the same relic has finished. */
+function TFRWithAffinityLock(relicId, fn) {
+  const previous = TFR_AFFINITY_LOCKS.get(relicId) || Promise.resolve();
+  const run = previous.then(fn);
+  TFR_AFFINITY_LOCKS.set(relicId, run.catch(() => {}));
+  return run;
+}
+
+/**
+ * What changes for the bearer when a relic moves between forms: bonus, charges and the abilities
+ * gained or lost. `from` and `to` are { stage, signatureUnlocked }.
+ */
+export function TFRDescribeStageChange(relic, from, to) {
+  const before = TFRGetStageData(relic, from.stage, from.signatureUnlocked);
+  const after = TFRGetStageData(relic, to.stage, to.signatureUnlocked);
+  const slotsBefore = TFRUnlockedActivitySlots(from.stage, from.signatureUnlocked);
+  const slotsAfter = TFRUnlockedActivitySlots(to.stage, to.signatureUnlocked);
+  const names = slots => slots.map(slot => TFRGetAbilityDefinition(relic, slot)?.name || slot);
+  return {
+    changed: from.stage !== to.stage || !!from.signatureUnlocked !== !!to.signatureUnlocked,
+    rising: slotsAfter.length > slotsBefore.length || after.bonus > before.bonus,
+    from: TFRDisplayStage(from.stage, from.signatureUnlocked),
+    to: TFRDisplayStage(to.stage, to.signatureUnlocked),
+    bonus: [before.bonus, after.bonus],
+    charges: [before.charges, after.charges],
+    gained: names(slotsAfter.filter(slot => !slotsBefore.includes(slot))),
+    lost: names(slotsBefore.filter(slot => !slotsAfter.includes(slot))),
+    revealsTrueName: !from.signatureUnlocked && !!to.signatureUnlocked
+  };
+}
+
+/** Asks the GM before a relic changes form. Resolves true to go ahead. */
+async function TFRConfirmStageChange(relic, change, value) {
+  const bearers = TFRFindAllRelicItemCopies(relic).map(item => item.parent?.name).filter(Boolean);
+  const list = names => names.map(TFREscapeHtml).join(", ");
+  const lines = [
+    TFRT("Affinity {value}: <strong>{from}</strong> → <strong>{to}</strong>.", { value, from: change.from, to: change.to }),
+    TFRT("Universal relic bonus +{before} → +{after}; charges {chargesBefore} → {chargesAfter}.", { before: change.bonus[0], after: change.bonus[1], chargesBefore: change.charges[0], chargesAfter: change.charges[1] })
+  ];
+  if (change.gained.length) lines.push(TFRT("Unlocks: {abilities}.", { abilities: list(change.gained) }));
+  if (change.lost.length) lines.push(TFRT("Locks again: {abilities}.", { abilities: list(change.lost) }));
+  if (change.revealsTrueName) lines.push(TFRT("The relic reveals its true name, and the Final Form is announced to everyone in chat."));
+  lines.push(bearers.length
+    ? TFRT("Carried by: {bearers}. Their item is rebuilt at the new form; equipped, attuned and spent charges are kept.", { bearers: list(bearers) })
+    : TFRT("No character carries this relic."));
+  return !!await foundry.applications.api.DialogV2.confirm({
+    window: { title: change.rising ? TFRT("{relicName} grows stronger", { relicName: relic.name }) : TFRT("{relicName} grows weaker", { relicName: relic.name }) },
+    content: lines.map(line => `<p>${line}</p>`).join(""),
+    rejectClose: false
+  });
+}
+
+/**
+ * Sets a relic's Affinity. When that moves the relic to another form, the GM is asked first
+ * (pass `{ confirm: false }` to skip); declining leaves everything unchanged and returns null.
+ * Item copies are rebuilt only when the form changes.
+ */
+export async function TFRSetRelicAffinity(relicId, value, reason = "", options = {}) {
   await TFR_STARTUP_SYNC;
+  return TFRWithAffinityLock(relicId, () => TFRSetRelicAffinityNow(relicId, () => value, reason, options));
+}
+
+async function TFRSetRelicAffinityNow(relicId, nextValue, reason = "", { confirm = true } = {}) {
   const relic = await TFRGetRelicById(relicId);
   if (!relic) return ui.notifications.warn(TFRT("The First Relics: Relic not found: {relicId}", { relicId: relicId }));
 
   const data = await TFRGetRelicState(relicId);
+  const previous = foundry.utils.deepClone(data);
   const previousStage = data.stage || "dormant";
+  const wasSignatureUnlocked = !!data.signatureUnlocked;
 
-  data.value = Math.clamp(Number(value) || 0, 0, 1000);
+  data.value = Math.clamp(Number(nextValue(Number(data.value) || 0)) || 0, 0, 1000);
   data.mood = TFRMoodFromAffinity(data.value);
   data.stage = TFRStageFromAffinity(data.value);
   data.timeline = data.timeline || [];
-
-  const wasSignatureUnlocked = !!data.signatureUnlocked;
   data.signatureUnlocked = TFRSignatureUnlockedFromAffinity(data.value);
+
+  const change = TFRDescribeStageChange(relic, { stage: previousStage, signatureUnlocked: wasSignatureUnlocked }, data);
+  if (change.changed && confirm && game.user?.isGM && !await TFRConfirmStageChange(relic, change, data.value)) {
+    TFRNotifyInfo(TFRT("{relicName}: Affinity left at {value}.", { relicName: relic.name, value: Number(previous.value) || 0 }));
+    return null;
+  }
 
   if (reason) {
     data.timeline.push({
@@ -533,14 +623,147 @@ export async function TFRSetRelicAffinity(relicId, value, reason = "") {
     });
   }
 
+  await TFRBackupRelicProgress(relicId, previous, reason);
   await TFRSetRelicState(relicId, data);
 
-  const copies = await TFRUpdateAllRelicCopies(relic, data.stage, data.signatureUnlocked);
+  const copies = await TFRUpdateAllRelicCopies(relic, data.stage, data.signatureUnlocked, { force: false });
   if (copies.length) {
     ui.notifications.info(TFRT("{relicName}: stage synced to {value} on {copiesCount} item copy/copies.", { relicName: relic.name, value: TFRDisplayStage(data.stage, data.signatureUnlocked), copiesCount: copies.length }));
   }
 
   return data;
+}
+
+// ---- Progress backups, export and import ----
+
+const TFR_PROGRESS_BACKUP_LIMIT = 30;
+
+/** Remembers the progress entry an affinity change is about to replace (the newest 30 are kept). */
+async function TFRBackupRelicProgress(relicId, previous, reason = "") {
+  const backups = foundry.utils.deepClone(game.settings.get(TFR_MODULE_ID, "relicProgressBackups") || []);
+  backups.unshift({ time: Date.now(), relicId, reason: String(reason || ""), state: previous });
+  await game.settings.set(TFR_MODULE_ID, "relicProgressBackups", backups.slice(0, TFR_PROGRESS_BACKUP_LIMIT));
+}
+
+/** The saved progress backups, newest first, as rows for the console: index, when, relic, Affinity, reason. */
+export function TFRListProgressBackups() {
+  return (game.settings.get(TFR_MODULE_ID, "relicProgressBackups") || []).map((backup, index) => ({
+    index,
+    when: new Date(backup.time).toLocaleString(),
+    relic: backup.relicId,
+    affinityBefore: Number(backup.state?.value) || 0,
+    stageBefore: backup.state?.stage || "dormant",
+    replacedBy: backup.reason
+  }));
+}
+
+/** Puts a relic back to the progress saved in backup `index` (0 is the newest) and syncs its item copies. */
+export async function TFRRestoreProgressBackup(index = 0) {
+  if (!game.user?.isGM) return ui.notifications.warn(TFRT("The First Relics: GM only."));
+  await TFR_STARTUP_SYNC;
+  const backup = (game.settings.get(TFR_MODULE_ID, "relicProgressBackups") || [])[index];
+  const relic = backup ? await TFRGetRelicById(backup.relicId) : null;
+  if (!relic) return ui.notifications.warn(TFRT("The First Relics: No progress backup at index {index}.", { index }));
+  return TFRWithAffinityLock(relic.id, async () => {
+    await TFRBackupRelicProgress(relic.id, await TFRGetRelicState(relic.id), `Restored backup from ${new Date(backup.time).toLocaleString()}`);
+    const state = foundry.utils.deepClone(backup.state);
+    await TFRSetRelicState(relic.id, state);
+    await TFRUpdateAllRelicCopies(relic, state.stage || "dormant", !!state.signatureUnlocked, { force: false });
+    TFRNotifyInfo(TFRT("{relicName}: progress restored to Affinity {value}.", { relicName: relic.name, value: Number(state.value) || 0 }));
+    return state;
+  });
+}
+
+/**
+ * One relic's progress with every field present and consistent: Affinity clamped to 0-1000, and
+ * mood, stage and signature derived from it. Unknown fields are kept.
+ */
+export function TFRNormalizeRelicState(entry = {}) {
+  const value = Math.min(1000, Math.max(0, Number(entry?.value) || 0));
+  const object = candidate => (candidate && typeof candidate === "object" && !Array.isArray(candidate) ? candidate : {});
+  return {
+    ...TFRDefaultRelicState(),
+    ...object(entry),
+    value,
+    // A saved mood is kept: a relic nobody has interacted with yet is "Watching", not what its Affinity of 0 implies.
+    mood: typeof entry?.mood === "string" && entry.mood ? entry.mood : TFRMoodFromAffinity(value),
+    stage: TFRStageFromAffinity(value),
+    signatureUnlocked: TFRSignatureUnlockedFromAffinity(value),
+    refusesAttunement: !!entry?.refusesAttunement,
+    questCompleted: !!entry?.questCompleted,
+    notes: String(entry?.notes ?? ""),
+    timeline: Array.isArray(entry?.timeline) ? entry.timeline : [],
+    requirements: object(entry?.requirements),
+    dreamsSent: object(entry?.dreamsSent),
+    memoriesUnlocked: object(entry?.memoriesUnlocked)
+  };
+}
+
+/** Every relic's progress as a plain object that TFRImportProgress accepts. */
+export function TFRProgressSnapshot() {
+  return {
+    module: TFR_MODULE_ID,
+    format: 1,
+    exported: new Date().toISOString(),
+    world: game.world?.id || "",
+    relicState: TFRGetWorldState()
+  };
+}
+
+/** Downloads every relic's progress as a JSON file and returns the snapshot. */
+export function TFRExportProgress() {
+  const snapshot = TFRProgressSnapshot();
+  const name = `first-relics-progress-${snapshot.world || "world"}-${snapshot.exported.slice(0, 10)}.json`;
+  foundry.utils.saveDataToFile?.(JSON.stringify(snapshot, null, 2), "application/json", name);
+  TFRNotifyInfo(TFRT("The First Relics: relic progress saved as {name}.", { name }));
+  return snapshot;
+}
+
+/**
+ * Checks an exported snapshot (object or JSON text) against the known relics.
+ * Returns { ok, error?, relicState, unknown: [ids], relics: [ids] }; entries are normalized.
+ */
+export function TFRReadProgressSnapshot(input, knownIds) {
+  let snapshot = input;
+  if (typeof input === "string") {
+    try { snapshot = JSON.parse(input); } catch (error) { return { ok: false, error: "not valid JSON", relicState: {}, unknown: [], relics: [] }; }
+  }
+  const source = snapshot?.relicState;
+  if (snapshot?.module !== TFR_MODULE_ID || !source || typeof source !== "object" || Array.isArray(source)) {
+    return { ok: false, error: "not a First Relics progress export", relicState: {}, unknown: [], relics: [] };
+  }
+  const relicState = {};
+  const unknown = [];
+  for (const [relicId, entry] of Object.entries(source)) {
+    if (knownIds.includes(relicId)) relicState[relicId] = TFRNormalizeRelicState(entry);
+    else unknown.push(relicId);
+  }
+  return { ok: true, relicState, unknown, relics: Object.keys(relicState) };
+}
+
+/**
+ * Replaces the progress of the relics in an exported snapshot and syncs their item copies.
+ * The progress it replaces is kept in the backups. Returns the read result, or null if refused.
+ */
+export async function TFRImportProgress(input) {
+  if (!game.user?.isGM) return ui.notifications.warn(TFRT("The First Relics: GM only."));
+  await TFR_STARTUP_SYNC;
+  const relics = await TFRLoadRelics();
+  const read = TFRReadProgressSnapshot(input, relics.map(relic => relic.id));
+  if (!read.ok) {
+    ui.notifications.warn(TFRT("The First Relics: this is {error}; nothing was imported.", { error: read.error }));
+    return read;
+  }
+  for (const relic of relics.filter(candidate => read.relicState[candidate.id])) {
+    await TFRWithAffinityLock(relic.id, async () => {
+      const state = read.relicState[relic.id];
+      await TFRBackupRelicProgress(relic.id, await TFRGetRelicState(relic.id), "Replaced by an imported progress file");
+      await TFRSetRelicState(relic.id, state);
+      await TFRUpdateAllRelicCopies(relic, state.stage, state.signatureUnlocked, { force: false });
+    });
+  }
+  TFRNotifyInfo(TFRT("The First Relics: progress imported for {count} relic(s).", { count: read.relics.length }));
+  return read;
 }
 
 export async function TFRGetRelicById(relicId) {

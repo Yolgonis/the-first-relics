@@ -3,6 +3,7 @@ import { TFRLoadRelics, TFRT } from "./00-core.js";
 import { TFRDisplayStage, TFRSheetHtmlElement, TFRStageLabel } from "./01-stages-and-text.js";
 import { TFRSetRelicAttunementRefusal } from "./02-attunement.js";
 import {
+  TFRAdjustRelicAffinity,
   TFRGetRelicById,
   TFRGetRelicState,
   TFRMoodFromAffinity,
@@ -343,11 +344,9 @@ export async function TFRApplyAffinityEvent(relicId, eventId, extraNote = "") {
   if (!relic) return ui.notifications.warn(TFRT("The First Relics: Relic not found: {relicId}", { relicId: relicId }));
   const event = TFRGetAffinityEvent(relic, eventId);
   if (!event) return ui.notifications.warn(TFRT("The First Relics: Event not found: {eventId}", { eventId: eventId }));
-  const state = await TFRGetRelicState(relicId);
-  const newValue = Math.clamp((Number(state.value) || 0) + Number(event.delta || 0), 0, 1000);
   const sign = event.delta >= 0 ? "+" : "";
   const reason = extraNote || `${sign}${event.delta} [${event.category}] ${event.label}`;
-  return TFRSetRelicAffinity(relicId, newValue, reason);
+  return TFRAdjustRelicAffinity(relicId, event.delta, reason);
 }
 
 
