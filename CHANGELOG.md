@@ -2,7 +2,7 @@
 
 ## v0.9.8
 
-- New **Compatibility Smoke Test** (GM Control Panel, or `FirstRelics.runSmokeTest()`). After a Foundry or dnd5e update it runs the real workflow behind each of the 35 hook-driven passives on temporary characters and reports what passed, failed, was skipped or needs a manual look. Two passives stay manual: Banner of Order (the GM picks allies in a dialog) and Endless Spring (needs tokens on a scene).
+- New **Compatibility Smoke Test** (GM Control Panel, or `FirstRelics.runSmokeTest()`). After a Foundry or dnd5e update it runs the real workflow behind each of the 34 hook-driven passives on temporary characters and reports what passed, failed, was skipped or needs a manual look. Two passives stay manual: Banner of Order (the GM picks allies in a dialog) and Endless Spring (needs tokens on a scene).
 - The test cleans up after itself: its characters, combats and chat cards are deleted, and relic progress and the world clock are left as they were. It refuses to start while a combat is running.
 - A test in the suite keeps the scenario list complete, so a new hook-driven passive cannot be added without a live check or a stated reason.
 
