@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.1
+
+- With several GMs connected: a change that timed out because the active GM's browser tab was frozen is no longer applied when that tab wakes up. Before, the GM who asked was told nothing had changed, and the change arrived up to a minute later.
+
 ## v1.0.0
 
 First stable release. Before it, the module was installed into an empty world, upgraded from 0.9.6 in a world with relics in play, and run with two GMs and a player connected at once; the fixes below came out of that.

@@ -3,7 +3,7 @@ import { TFRRegisteredRelicData } from "./relics/index.js";
 
 
 export const TFR_MODULE_ID = "the-first-relics";
-export const TFR_VERSION = "1.0.0";
+export const TFR_VERSION = "1.0.1";
 export const TFR_ATTUNEMENT_REFUSAL_FLAG = "refusesAttunement";
 export const TFR_FINAL_FORM_BONUS = 5;
 export const TFR_FINAL_FORM_CHARGES = 15;

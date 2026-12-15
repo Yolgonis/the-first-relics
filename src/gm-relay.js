@@ -6,6 +6,12 @@ const TFR_SOCKET = "module.the-first-relics";
 const TFR_GM_OPS = new Map();
 const TFR_PENDING = new Map();
 const TFR_RELAY_TIMEOUT = 30000;
+// A request older than this is refused instead of carried out. It is shorter than the time the
+// asking GM waits, so a change they were told had failed can never be applied late, for example
+// when the active GM's tab was frozen and wakes up again.
+const TFR_RELAY_MAX_AGE = 25000;
+// The server's clock, which every client shares; two computers' own clocks may differ.
+const TFRRelayNow = () => Number(game.time?.serverTime) || Date.now();
 
 /** Registers an operation that must run on the active GM's client. Arguments and result are plain data. */
 export function TFRRegisterGMOp(name, fn) {
@@ -27,10 +33,10 @@ export function TFRRunOnActiveGM(name, args = []) {
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => {
       TFR_PENDING.delete(id);
-      reject(new Error("The First Relics | The active GM's client did not answer. Nothing was changed from here; try again."));
+      reject(new Error("The First Relics | The active GM's client did not answer. Nothing was changed; try again."));
     }, TFR_RELAY_TIMEOUT);
     TFR_PENDING.set(id, { resolve, reject, timer });
-    game.socket.emit(TFR_SOCKET, { type: "request", id, name, args, to: game.users.activeGM.id, from: game.user.id });
+    game.socket.emit(TFR_SOCKET, { type: "request", id, name, args, sent: TFRRelayNow(), to: game.users.activeGM.id, from: game.user.id });
   });
 }
 
@@ -52,6 +58,7 @@ export async function TFRHandleRelayMessage(message, senderId, emit) {
   let error = null;
   if (!sender?.isGM) error = "The First Relics | Only a GM can change relic progress.";
   else if (!fn) error = `The First Relics | Unknown GM operation: ${message.name}`;
+  else if (!(TFRRelayNow() - Number(message.sent) <= TFR_RELAY_MAX_AGE)) error = "The First Relics | The active GM's client answered too late. Nothing was changed; try again.";
   else {
     try {
       result = await fn(...(Array.isArray(message.args) ? message.args : []));

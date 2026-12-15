@@ -1,4 +1,4 @@
-# The First Relics v1.0.0
+# The First Relics v1.0.1
 
 Twelve sentient legendary relics for Foundry VTT and the dnd5e system, one for each class. A relic watches what its bearer does, grows from a dull heirloom into a Final Form over a campaign, and tells the bearer what it thinks along the way.
 
@@ -100,7 +100,7 @@ One limit to know: relic progress is world data and the relic texts ship with th
 - **Some abilities are reminders.** Abilities that depend on a ruling (rerolling another creature's roll, free uses of class features, choosing targets) spend their charges and post what to do; see [the automation page](docs/AUTOMATION.md) for each one.
 - **Outside combat there are no turns**, so "once per turn" bonuses are added to every qualifying roll.
 - **Two triggered passives are not covered by the smoke test** because they need a GM choice or tokens on a scene: Banner of Order and Endless Spring.
-- **With several GMs connected**, relic progress is written by one of them (the active GM); the others' changes are sent there. If that GM's browser tab is frozen, a change from another GM reports an error after 30 seconds instead of being applied.
+- **With several GMs connected**, relic progress is written by one of them (the active GM); the others' changes are sent there. If that GM's browser tab is frozen, a change from another GM reports an error after 30 seconds and is not applied, also not later when the tab wakes up.
 - **English only** for now.
 
 ## For add-on authors
@@ -163,7 +163,7 @@ Audits, one-off migrations and maintenance helpers live under `FirstRelics.dev`.
 
 ## Version
 
-Current public version: `1.0.0`.
+Current public version: `1.0.1`.
 
 See `CHANGELOG.md` for the full history.
 

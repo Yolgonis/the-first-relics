@@ -61,6 +61,25 @@ test("a failure on the active GM's client reaches the GM who asked", async () =>
   await assert.rejects(waiting, /no/);
 });
 
+test("a request that waited too long is refused, not carried out late", async () => {
+  connectAs(second);
+  game.time = { serverTime: 1000000 };
+  const waiting = TFRRunOnActiveGM("test.add", [1000]);
+  const request = sent.pop();
+  assert.equal(request.sent, 1000000);
+  connectAs(active);
+  game.time = { serverTime: 1000000 + 26000 };
+  await TFRHandleRelayMessage(request, "gm2", message => sent.push(message));
+  assert.equal(total, 15, "the change was not applied");
+  connectAs(second);
+  await TFRHandleRelayMessage(sent.pop(), "gm1", () => {});
+  await assert.rejects(waiting, /too late/);
+  connectAs(active);
+  await TFRHandleRelayMessage({ type: "request", id: "old", name: "test.add", args: [1], to: "gm1", from: "gm2" }, "gm2", message => sent.push(message));
+  assert.match(sent.pop().error, /too late/, "a request without a time is refused too");
+  delete game.time;
+});
+
 test("a player's client never writes relic progress", async () => {
   const { TFRSetRelicAffinity, TFRSetRelicState } = await import("../src/06-relic-state.js");
   connectAs(player);
