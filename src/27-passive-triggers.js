@@ -426,6 +426,20 @@ export function TFRAddCrownedSmite(config) {
 
 // ---- Class spell damage: Arcane Edge (Mantle), Elemental Wrath (Blood), Primal Wrath (Heart), Dissonant Edge (Lyre), Radiant Sermon (Vestments) ----
 
+/**
+ * The class a spell belongs to. dnd5e 6 stores the granting item as system.sourceItem
+ * ("class:wizard", "subclass:twilight-domain"); a subclass's spells count as its class's spells.
+ * Older data used system.sourceClass.
+ */
+export function TFRSpellSourceClass(spell) {
+  if (spell?.system?.sourceClass) return spell.system.sourceClass;
+  const [type, identifier] = String(spell?.system?.sourceItem || "").split(":");
+  if (type === "class") return identifier || "";
+  if (type !== "subclass" || !identifier) return "";
+  const subclass = spell.parent?.items?.find?.(item => item.type === "subclass" && item.system?.identifier === identifier);
+  return subclass?.system?.classIdentifier || "";
+}
+
 /** Spell damage passives: once per turn, the ability modifier + relic bonus on a spell of that class. */
 const TFR_SPELL_DAMAGE_PASSIVES = [
   { relicId: "mantle_first_seer", index: 3, sourceClass: "wizard", ability: "int", flag: "arcaneEdgeTurn" },
@@ -441,7 +455,7 @@ export function TFRAddSpellDamagePassive(config) {
   const activity = config?.subject;
   const spell = activity?.item;
   if (!activity || spell?.type !== "spell") return;
-  const passive = TFR_SPELL_DAMAGE_PASSIVES.find(entry => entry.sourceClass === spell.system?.sourceClass);
+  const passive = TFR_SPELL_DAMAGE_PASSIVES.find(entry => entry.sourceClass === TFRSpellSourceClass(spell));
   if (activity.type === "heal" && !passive?.healing) return;
   const relic = passive ? TFRActivePassiveItem(activity.actor, passive.relicId, passive.index) : null;
   if (!relic) return;
@@ -569,7 +583,7 @@ export function TFRAddBorrowedPower(config) {
   const activity = config?.subject;
   const spell = activity?.item;
   if (!activity || activity.type === "heal" || spell?.type !== "spell") return;
-  const warlockSpell = spell.system?.sourceClass === "warlock" || spell.system?.identifier === "eldritch-blast";
+  const warlockSpell = TFRSpellSourceClass(spell) === "warlock" || spell.system?.identifier === "eldritch-blast";
   if (!warlockSpell) return;
   const chains = TFRActivePassiveItem(activity.actor, "chains_patron", 0);
   if (!chains) return;

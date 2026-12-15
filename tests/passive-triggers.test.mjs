@@ -16,6 +16,7 @@ import {
   TFRPrimalHideDamage,
   TFRReduceRagingDamage,
   TFRRestlessWorkshopFeature,
+  TFRSpellSourceClass,
   TFRUnbrokenMark
 } from "../src/27-passive-triggers.js";
 
@@ -284,4 +285,24 @@ test("Restless Workshop restores Flash of Genius only when it is empty, otherwis
   assert.equal(TFRRestlessWorkshopFeature(bearer(feature("tinkers-magic", 1, 4))), "tinkers-magic", "below level 7 there is no Flash of Genius");
   assert.equal(TFRRestlessWorkshopFeature(bearer(feature("tinkers-magic", 0, 4), feature("flash-of-genius", 1, 4))), null, "nothing to restore");
   assert.equal(TFRRestlessWorkshopFeature(bearer()), null);
+});
+
+test("a spell's class is read from dnd5e 6 sourceItem, including subclass spells", () => {
+  const withSource = (sourceItem, parent) => ({ type: "spell", parent, system: { sourceItem } });
+  assert.equal(TFRSpellSourceClass(withSource("class:wizard")), "wizard");
+  assert.equal(TFRSpellSourceClass(withSource("feat:magic-initiate")), "");
+  assert.equal(TFRSpellSourceClass(withSource("")), "");
+  const cleric = { items: [{ type: "subclass", system: { identifier: "twilight-domain", classIdentifier: "cleric" } }] };
+  assert.equal(TFRSpellSourceClass(withSource("subclass:twilight-domain", cleric)), "cleric");
+  assert.equal(TFRSpellSourceClass(withSource("subclass:twilight-domain", { items: [] })), "", "unknown subclass");
+  assert.equal(TFRSpellSourceClass({ system: { sourceClass: "bard" } }), "bard", "older data");
+
+  const seer = actor([relicItem("mantle_first_seer", { bonus: 3 })], { system: { abilities: { int: { mod: 4 } } } });
+  const bolt = damageRoll({ type: "damage", item: withSource("class:wizard"), actor: seer }, ["1d10"]);
+  TFRAddSpellDamagePassive(bolt);
+  assert.deepEqual(bolt.rolls[0].parts, ["1d10", "7"]);
+  const chains = actor([relicItem("chains_patron", { bonus: 3 })]);
+  const hex = damageRoll({ type: "damage", item: withSource("class:warlock"), actor: chains }, ["1d6"]);
+  TFRAddBorrowedPower(hex);
+  assert.deepEqual(hex.rolls[0].parts, ["1d6", "3"]);
 });

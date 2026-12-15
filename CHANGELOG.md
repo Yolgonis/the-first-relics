@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.9.4
+
+- Fixed the class spell passives never triggering on dnd5e 6: Arcane Edge (Wizard), Elemental Wrath (Sorcerer), Primal Wrath (Druid), Dissonant Edge (Bard), Radiant Sermon (Cleric), Arcane Calibration (Artificer) and the warlock-spell part of Borrowed Power. dnd5e 6 records a spell's class in a different field; the module now reads it, and counts a subclass's spells as spells of its class.
+
 ## v0.9.3
 
 - The Bandolier of the First Slayer's true name is now "Vesk'ra, The Vigil That Named the Dark", completing the removal of its eye motif.
