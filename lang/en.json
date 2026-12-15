@@ -360,6 +360,8 @@
     "ta7l6ce": "Reports current test lab actors and relic items.",
     "tm7fvfl": "Audits",
     "ta3mh46": "Console reports for generated relic data.",
+    "t1ud33z2": "Compatibility Smoke Test",
+    "tu1wm2d": "After a Foundry or dnd5e update: runs every hook-driven passive on temporary characters and reports what no longer works.",
     "t1b2p31y": "Run Diagnostics",
     "trkk65h": "General module health report.",
     "t1c72hen": "Playtest Health Check",
@@ -458,6 +460,9 @@
     "tq7d9d1": "Living Chronicle",
     "tuvkvu3": "Inner Dragon Manifest",
     "tuz7962": "Dragon Hide",
+    "tcgzo6k": "The First Relics: finish the running combat before starting the smoke test.",
+    "tfbeqjj": "This builds temporary characters in their own folder, starts short test combats, and deletes everything again when it is done. Campaign characters are not touched. It takes about a minute; run it when no session is in progress.",
+    "t1bzbpp2": "The First Relics: smoke test running…",
     "t1lmlo7t": "The First Relics: dnd5e {system} no longer has {count} field(s) this version relies on (last checked with dnd5e {verified}). Some relic features will not work. Run FirstRelics.checkCompatibility() for the list."
   }
 }

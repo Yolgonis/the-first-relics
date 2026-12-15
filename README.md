@@ -1,4 +1,4 @@
-# The First Relics v0.9.7
+# The First Relics v0.9.8
 
 The First Relics is a Foundry VTT module for dnd5e campaigns. It adds fourteen evolving legendary relics with affinity progression, staged powers, true-name unlocks, GM dashboard tools, dnd5e activities, and custom item art.
 
@@ -65,6 +65,8 @@ When a GM loads the world, the module checks that the installed dnd5e version st
 FirstRelics.checkCompatibility()
 ```
 
+For a deeper check, run the **Compatibility Smoke Test** from the GM Control Panel (or `await FirstRelics.runSmokeTest()`). It builds a temporary character for each relic, runs the real workflows behind every hook-driven passive (rolling damage, taking damage, starting combat, casting, dropping to 0 hit points, resting) and reports which ones passed, failed, were skipped for a missing optional module, or need a manual look. It takes a few seconds, deletes everything it created, and never touches campaign characters, relic progress or the world clock. Run it between sessions, not while a combat is in progress.
+
 ## Release Check
 
 The module includes a built-in release check for manifest metadata, documentation version text, public API exports, diagnostics, relic cleanup, QA matrix coverage, runtime coverage, and test-lab state:
@@ -77,7 +79,7 @@ A clean public build should report `RELEASE READY`.
 
 ## Version
 
-Current public version: `0.9.7`.
+Current public version: `0.9.8`.
 
 See `CHANGELOG.md` for the full development history.
 
