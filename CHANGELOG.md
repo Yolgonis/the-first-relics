@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.9.7
+
+- New compatibility check. When a GM loads the world, the module verifies that the installed dnd5e version still has every field it relies on and that each of the relics' Active Effect changes still alters a character. A problem is reported to the GM with the relic features it affects, instead of those features silently doing nothing after a system update. `FirstRelics.checkCompatibility()` prints the full report.
+- Stoneheart Surge, Borrowed Ruin and Arrow of the First Hunt now state their damage (an extra 4d8) in the text; the abilities always rolled it.
+- Every relic definition is now checked for consistency by the test suite (ability types, costs, targets and dice, effect keys, and the text against the definition).
+
 ## v0.9.6
 
 - A relic now works only for a bearer of its class at every stage. Two gaps are closed:

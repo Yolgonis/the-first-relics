@@ -1,4 +1,5 @@
 import "./24-chat-and-gates.js"; // keeps the original load order
+import { TFRReportDnd5eCompatibility } from "./dnd5e-contract.js";
 import {
   TFRLoadRelics,
   TFRSetStartupSync,
@@ -223,6 +224,7 @@ Hooks.once("ready", async () => {
     syncFinalFormItems: TFRSyncFinalFormItems,
     syncPassiveEffects: TFRSyncAllPassiveEffects,
     syncStageImages: TFRSyncAllStageImages,
+    checkCompatibility: () => TFRReportDnd5eCompatibility({ notify: false }),
     passiveStatus: TFRPassiveStatus,
     auditTrueNameSealing: TFRAuditTrueNameSealing,
     clearLockedActivities: TFRClearLockedActivities,
@@ -298,5 +300,12 @@ Hooks.once("ready", async () => {
     }
   })());
   await TFR_STARTUP_SYNC;
+  if (game.user?.isGM) {
+    try {
+      TFRReportDnd5eCompatibility();
+    } catch (error) {
+      console.error("The First Relics | The dnd5e compatibility check failed.", error);
+    }
+  }
   console.log(`The First Relics Framework v${TFR_VERSION} loaded.`);
 });

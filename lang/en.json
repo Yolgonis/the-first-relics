@@ -457,6 +457,7 @@
     "t1bmqu20": "Binding Ward",
     "tq7d9d1": "Living Chronicle",
     "tuvkvu3": "Inner Dragon Manifest",
-    "tuz7962": "Dragon Hide"
+    "tuz7962": "Dragon Hide",
+    "t1lmlo7t": "The First Relics: dnd5e {system} no longer has {count} field(s) this version relies on (last checked with dnd5e {verified}). Some relic features will not work. Run FirstRelics.checkCompatibility() for the list."
   }
 }

@@ -245,7 +245,7 @@
       ],
       "actives": [
         "<strong>Fey Step.</strong> <em>Bonus Action, 1 charge.</em> Teleport up to 60 feet to an unoccupied space you can see. After teleporting, you may move 10 feet without provoking opportunity attacks.",
-        "<strong>Arrow of the First Hunt.</strong> <em>No action, 2 charges.</em> When you hit a creature with a weapon attack, it takes extra force damage, can't benefit from being invisible against you until the start of your next turn, and you can move your Hunter's Mark to it without using an action.",
+        "<strong>Arrow of the First Hunt.</strong> <em>No action, 2 charges.</em> When you hit a creature with a weapon attack, it takes an extra 4d8 force damage, can't benefit from being invisible against you until the start of your next turn, and you can move your Hunter's Mark to it without using an action.",
         "<strong>Glamour Veil.</strong> <em>Reaction, 3 charges.</em> When a creature you can see targets you with an attack, it has disadvantage on the attack roll. If the attack misses, you can make one weapon attack against that creature without using an action.",
         "<strong>Briar Snare.</strong> <em>No action, 4 charges.</em> When you hit a creature with a weapon attack, fey vines lash out at it. It must succeed on a Strength saving throw against your relic DC or be restrained until the end of your next turn."
       ],
@@ -1032,7 +1032,7 @@
       ],
       "actives": [
         "<strong>Primal Surge.</strong> <em>No action, 1 charge.</em> You enter your Rage without taking a bonus action (it still expends a use of Rage), and you can move up to half your speed.",
-        "<strong>Stoneheart Surge.</strong> <em>Special, 2 charges.</em> Use when you hit with a melee weapon attack. The attack deals extra force damage and you may move up to 10 feet without provoking opportunity attacks.",
+        "<strong>Stoneheart Surge.</strong> <em>Special, 2 charges.</em> Use when you hit with a melee weapon attack. The attack deals an extra 4d8 force damage and you may move up to 10 feet without provoking opportunity attacks.",
         "<strong>Refuse the Fall.</strong> <em>Reaction, 3 charges.</em> When you fail a Strength, Constitution, or Wisdom saving throw, reroll it. The new result must be used.",
         "<strong>Earthshaker Leap.</strong> <em>Bonus Action, 4 charges.</em> You leap up to your speed without provoking opportunity attacks and land next to a creature you can see, even one in the air. It must succeed on a Strength saving throw against your relic DC or be knocked prone; a flying creature that fails also falls."
       ],
@@ -1399,7 +1399,7 @@
       ],
       "actives": [
         "<strong>Unbroken Pact.</strong> <em>Reaction, 1 charge.</em> When you would lose concentration on a warlock spell, you keep concentrating on it instead.",
-        "<strong>Borrowed Ruin.</strong> <em>Special, 2 charges.</em> Use when you hit with Eldritch Blast, a pact weapon, or a warlock spell. The attack or spell deals extra necrotic damage.",
+        "<strong>Borrowed Ruin.</strong> <em>Special, 2 charges.</em> Use when you hit with Eldritch Blast, a pact weapon, or a warlock spell. The attack or spell deals an extra 4d8 necrotic damage.",
         "<strong>Chain of Binding.</strong> <em>Bonus Action, 3 charges.</em> A creature within 60 feet must make a Strength saving throw. On a failure, it is restrained by spectral chains until the end of your next turn. <strong>Midi:</strong> Save Activity requests a STR save; apply Restrained through normal Foundry condition tools if the condition is not applied automatically.",
         "<strong>Pay the Difference.</strong> <em>Reaction, 4 charges.</em> When you fail a saving throw, take necrotic damage equal to your warlock level to reroll the save. The new result must be used."
       ],
