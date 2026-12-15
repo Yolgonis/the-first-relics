@@ -101,10 +101,18 @@ test("a relic nobody has interacted with has an empty journal that still renders
   }
 });
 
+test("the journal page carries the revealed text", () => {
+  const html = TFRBearerJournalHtml(TFRBearerJournalData(girdle, state()));
+  for (const text of ["Girdle of the Unbroken", "Demanding", "The Stone Weight", "The War Drum", "The First Fall", "Protected an ally while personally endangered", "It approved.", "It did not approve."]) {
+    assert.ok(html.includes(text), `missing: ${text}`);
+  }
+});
+
 test("the GM preview says it is the bearer's view; text is escaped", () => {
   const data = TFRBearerJournalData(girdle, state());
   assert.ok(TFRBearerJournalHtml(data, { preview: true }).includes("This is what the bearer sees"));
   assert.ok(!TFRBearerJournalHtml(data).includes("This is what the bearer sees"));
   data.deeds[0].label = "<script>alert(1)</script>";
   assert.ok(!TFRBearerJournalHtml(data).includes("<script>"));
+  assert.ok(TFRBearerJournalHtml(data).includes("&lt;script&gt;"));
 });

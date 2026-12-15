@@ -27,7 +27,13 @@ const root = new URL("../", import.meta.url);
 Object.assign(globalThis, {
   Hooks: { on: name => registeredHooks.push(name), once: name => registeredHooks.push(name) },
   game: stub({ i18n: { has: () => false }, user: { id: "user", isGM: true }, users: stub({ activeGM: { isSelf: true } }) }),
-  foundry: stub({ utils: stub({ deepClone: value => structuredClone(value) }) }),
+  foundry: stub({
+    utils: stub({
+      deepClone: value => structuredClone(value),
+      // Real escaping, so tests can read the HTML the module builds.
+      escapeHTML: text => String(text).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#39;")
+    })
+  }),
   ui: stub({
     notifications: {
       info: text => notifications.push(`info: ${text}`),
