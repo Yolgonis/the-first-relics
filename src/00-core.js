@@ -102,46 +102,6 @@ function TFRTranslationKey(text) {
   }
   return `t${hash.toString(36)}`;
 }
-// v1.1.6: Final Form grants +5 universal relic bonuses and raises maximum charges to 15.
-// v1.1.5: 1000 Affinity unlocks Final Form and raises universal relic bonuses to +4.
-// v1.1.4: Preserve and restore the exact world relic state around Playtest Lab runs.
-// v1.1.3: Create-validate-delete relic rebuilds with rollback and release safety checks.
-// v1.1.2: True names stay sealed in item descriptions until 1000 Affinity.
-// v1.1.1: Refusing relics suppress passive bonuses and block all activity/helper use.
-// v1.1.0: GM-controlled sentient relic attunement refusal and hard attunement gate.
-// v1.0.1: Cloak of Fey Paths display-name update with legacy-name migration.
-// v1.0.0: Stable release promotion and final release readiness check.
-// v0.25.0: Release candidate readiness check and final version alignment.
-// v0.24.2: Dashboard QA result summaries and expanded health check.
-// v0.24.1: Relic-by-relic text cleanup and cleanup audit.
-// v0.24.0: Playtest health check combines diagnostics, QA, runtime, and lab audits.
-// v0.23.19: Runtime coverage audit compares definitions, generated activities, and helper specs.
-// v0.23.18: Manual reminder helper cards and QA labels are easier to scan.
-// v0.23.17: Manual-only powers now emit helper reminder chat cards.
-// v0.23.16: Stage bar now ticks the current stage, including Exalted.
-// v0.23.15: Test Lab actor relics now rebuild full stage/signature activities.
-// v0.23.14: Detailed Activity Audit now reports current item stage coverage.
-// v0.23.13: Clarified QA matrix coverage labels for native damage/healing/save work.
-// v0.23.12: Added 12-relic QA matrix audit for build-level automation coverage.
-// v0.23.11: Centered GM dashboard Control Panel action card content.
-// v0.23.10: Streamlined dashboard layout. Control Panel shows World Setup,
-// Test Lab, Audits, and Selected Relic actions with retired dashboard tools
-// removed from the visible GM workflow.
-// v0.23.9: Dashboard cleanup. Dreams, Memories, Chronicle, and Progression are
-// no longer shown in the GM dashboard; Control Panel V2 groups actions by job.
-// v0.23.8: Native coverage pass. Marker effects live in the dnd5e effect tray,
-// mixed damage/teleport activities keep creature targeting, and native audits use
-// the full 12-relic activity definition set.
-// v0.23.7: Native dnd5e activity effects. ActiveEffects are stored on the item,
-// and activities reference them by ID so Save / Apply Effect live on the same
-// dnd5e chat card. Preserves v0.23.5 No Sheet Pop-up Fix:
-// Actor/item sheets are refreshed only if they are
-// already open; Test Lab generation and relic rebuilds should not force closed
-// character sheets onto the canvas/main screen.
-// v0.23.4: Safe Foundry-style resolver. The normal dnd5e/Midi save roll is left
-// alone, and the module never applies failed-save conditions automatically.
-// After the save is rolled, the GM targets the failed creature(s) and presses the
-// resolver button, similar to applying an effect from a Foundry chat card.
 export const TFR_SAVE_AWARE_AUTO_APPLY = false;
 
 function TFRNotify(level, message) {

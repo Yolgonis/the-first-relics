@@ -3,9 +3,12 @@
 # Usage (PowerShell 7, from anywhere):
 #   pwsh tools/package.ps1
 #
-# Builds dist/the-first-relics-v<version>.zip containing only the files a buyer needs.
+# Builds dist/the-first-relics-v<version>.zip containing only the files the module needs at runtime.
 # The manifest sits at the zip root, as Foundry's installer expects. Development files
-# (tools/, CLAUDE.md, .git*, dist/) are never included because only allow-listed paths are packed.
+# (tools/, tests/, .git*, dist/) are never included because only allow-listed paths are packed.
+#
+# Uses node when it is on PATH; otherwise falls back to Foundry's bundled Electron
+# (set FOUNDRY_EXE if Foundry is not in its default Windows location).
 
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.IO.Compression
@@ -14,6 +17,16 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem
 $root = Split-Path -Parent $PSScriptRoot
 $manifest = Get-Content (Join-Path $root 'module.json') -Raw | ConvertFrom-Json
 $version = $manifest.version
+
+$foundryExe = if ($env:FOUNDRY_EXE) { $env:FOUNDRY_EXE } else { 'C:\Foundry Virtual Tabletop\Foundry Virtual Tabletop.exe' }
+if (Get-Command node -ErrorAction SilentlyContinue) {
+  function Invoke-Node { node @args }
+} elseif (Test-Path $foundryExe) {
+  # Electron is a GUI program: PowerShell only waits for it (and sets $LASTEXITCODE) when its output is piped.
+  function Invoke-Node { $env:ELECTRON_RUN_AS_NODE = '1'; try { & $foundryExe @args | Write-Output } finally { Remove-Item Env:ELECTRON_RUN_AS_NODE } }
+} else {
+  throw 'Neither node nor Foundry''s Electron was found; install Node or set FOUNDRY_EXE.'
+}
 
 # Release consistency checks (mirrors FirstRelics.runReleaseCheck's version checks).
 $problems = @()
@@ -24,18 +37,19 @@ if (-not $readme.Contains("# The First Relics v$version")) { $problems += "READM
 if (-not $readme.Contains("Current public version: ``$version``")) { $problems += "README.md 'Current public version' is not $version" }
 $changelog = Get-Content (Join-Path $root 'CHANGELOG.md') -Raw
 if (-not $changelog.Contains("## v$version")) { $problems += "CHANGELOG.md has no '## v$version' entry" }
-node (Join-Path $root 'tools/check-load.mjs') | Out-Null
+Invoke-Node (Join-Path $root 'tools/check-load.mjs') | Out-Null
 if ($LASTEXITCODE -ne 0) { $problems += "the module does not load; run node tools/check-load.mjs" }
 Push-Location $root
-node --test "tests/*.test.mjs" | Out-Null
+$tests = Get-ChildItem (Join-Path $root 'tests') -Filter *.test.mjs | ForEach-Object FullName
+Invoke-Node --test @tests | Out-Null
 if ($LASTEXITCODE -ne 0) { $problems += "tests fail; run node --test `"tests/*.test.mjs`"" }
 Pop-Location
-node (Join-Path $root 'tools/i18n-extract.cjs') --check | Out-Null
+Invoke-Node (Join-Path $root 'tools/i18n-extract.cjs') --check | Out-Null
 if ($LASTEXITCODE -ne 0) { $problems += "translations are incomplete; run node tools/i18n-extract.cjs and node tools/i18n-build-lang.cjs <lang>" }
 if ($problems) { throw "Release check failed:`n - " + ($problems -join "`n - ") }
 
 $include = @('module.json', 'README.md', 'CHANGELOG.md', 'LICENSE.md', 'scripts', 'src', 'styles', 'lang', 'data', 'art')
-$exclude = @('art/icons/v1/_contact-sheet.png')
+$exclude = @()
 
 $files = foreach ($entry in $include) {
   $path = Join-Path $root $entry

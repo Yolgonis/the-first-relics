@@ -105,6 +105,8 @@
 - The relic id migration also covers relic items owned by unlinked tokens.
 - Removed the unused `manacles-unbroken.svg` icon.
 
+> Versions 1.0.0 through 1.5.0 below were published under the module's earlier numbering. The version was reset to the 0.x line with v0.5.1, so v0.5.1 follows v1.5.0.
+
 ## v1.5.0
 
 - Each relic's game definitions (damage type, abilities, automation notes, passive effects and triggers, ability effects, runtime behaviour) now live in one file per relic under `src/relics/`, instead of being spread over seven tables in four files. Behaviour is unchanged: the tables the code reads are built from these files and were compared against the previous ones.
@@ -373,14 +375,14 @@
 - Added `renderSheet: false` / `render: false` safeguards to Test Lab actor/item creation and relic rebuild paths.
 - Preserved v0.23.4 safe Foundry-style save resolver behavior.
 
-# v0.23.4
+## v0.23.4
 
 - Disabled automatic failed-save condition application from guessed Midi-QOL workflow data.
 - Save-based conditions now require the GM resolver button after the normal save roll is visible.
 - Updated resolver card copy to make the order clearer: roll save first, target failed creatures, then apply.
 - Preserved v0.23.x save resolver, Briar Snare rename, stage gates, quick actions, and broad effect automation.
 
-# v0.23.3
+## v0.23.3
 
 - Added native-like delayed save resolver behavior.
 - Save-based conditions now wait for the normal dnd5e/Midi save result before applying.
@@ -388,26 +390,26 @@
 - If the workflow result cannot be read, a manual GM resolver card appears as a fallback.
 - This keeps the safety of v0.23.2 while reducing manual clicks when Foundry/Midi exposes reliable save data.
 
-# v0.23.2
+## v0.23.2
 
-## Fixed
+### Fixed
 
 - Disabled automatic save-condition application from Midi-QOL workflow hooks.
 - Save-based relic abilities now require GM confirmation from the resolver card before applying conditions.
 - Updated resolver card wording so it is clear that the GM should wait for save results, target failed creatures, then apply the condition.
 - Prevents Draconic Roar, Briar Snare, Chain of Binding, Verse of Silence, and The First Song from applying their conditions before save success/failure is known.
 
-## Notes
+### Notes
 
 - The tooltip error shown while hovering dnd5e roll/chat UI appears to come from Foundry/dnd5e tooltip handling, not The First Relics. This version focuses on the incorrect auto-condition behavior.
 
-# v0.23.1
+## v0.23.1
 
 - Fixed startup-blocking `Identifier 'TFREscapeHtml' has already been declared` syntax error.
 - Consolidated HTML escaping into a single helper.
 - No gameplay changes from v0.23.0; Manual Save Resolver and Briar Snare rename are retained.
 
-# v0.23.0
+## v0.23.0
 
 - Renamed Cloak of Verdant Paths ability **Verdant Snare** to **Briar Snare** to avoid a player-name conflict.
 - Save-based condition helpers no longer apply conditions immediately by default.
@@ -415,8 +417,6 @@
 - Midi-QOL failed-save reading is still supported; if it succeeds, the condition is applied only to failed save targets.
 - If Midi-QOL cannot expose failed saves, the pending resolver remains active so the GM can target failed creatures and apply the condition manually.
 - Affected examples: Briar Snare, Chain of Binding, Draconic Roar, Verse of Silence, The First Song.
-
-# Changelog
 
 ## v0.22.9
 
@@ -463,7 +463,6 @@
 ### Added
 - Added `FirstRelics.shadowStep()` and `FirstRelics.fadeAway()` console helpers for direct Umbral Veil testing.
 
-
 ## v0.22.5
 
 ### Added
@@ -478,7 +477,6 @@
 - Save success/failure is not yet read directly from Midi-QOL workflows. When a target succeeds a save, remove the helper condition manually.
 - Complex aura, resurrection, forced reroll, area darkness, and multi-ally effects still require GM resolution.
 
-
 ## v0.22.4
 
 - Added post-rebuild actor/item sheet refresh to reduce stale character-sheet activity lists after affinity stage changes.
@@ -488,8 +486,6 @@
 - Updated Verdant Snare from a text-only reminder into a real Restrained helper on the currently targeted creature. Remove the condition manually if the target succeeds its save.
 - Renamed the Control Panel button from “Verdant Snare Note” to “Verdant Snare”.
 
-# Changelog
-
 ## v0.22.3
 
 - Fixes affinity-stage upgrades failing with `Cannot read properties of undefined (reading 'cachedSpell')`.
@@ -497,7 +493,6 @@
 - Avoids `setFlag` pre-updates on stale relic items before rebuild, because even flag-only updates can trigger dnd5e activity preparation errors.
 - Preserves equipped/attuned state, quantity, weight, sort order, ownership, and spent charges where possible during rebuild.
 - Keeps the v0.22.2 hard stage gate behavior: Dormant only exposes active1/active2; Awakened, Exalted, and Signature powers unlock at their proper thresholds.
-
 
 ## v0.22.1
 
@@ -507,13 +502,30 @@
 - Cloak Quick Actions now enforce the same stage locks before spending charges or creating chat/effects.
 - Added clearer Control Panel note for locked stage abilities.
 
-v0.21.8
+## v0.22.0
+
+- Added **Cloak Quick Actions** to the GM Control Panel.
+- Added Control Panel buttons for Fey Step, Arrow Mark Target, Nature's Pursuit, Verdant Snare Note, Avatar, Signature, and Cloak automation audit.
+- Added `FirstRelics.useCloakAbility(actorOrId, abilityId, options)`.
+- Added `FirstRelics.auditCloakAutomation()`.
+- Updated Cloak quick actions so non-Fey Step uses write to the relic timeline.
+- Updated `TFRUseCloakAbility("feyStep")` to call the working 60 ft Fey Step picker instead of posting an old manual movement note.
+- Kept the stable snap teleport behavior; no forced particle animation added in this version.
+
+## v0.21.9
+
+- Added Fey Step duplicate-prompt protection for chat-card automation.
+- Added per-token Fey Step in-flight locking so repeated chat hooks cannot open multiple destination pickers.
+- Fixed Fey Step result metadata so sheet-triggered uses report `chargesSpent: 0` when dnd5e already consumed the resource.
+- Dashboard now remembers the last opened tab while switching relics or reopening during the same session.
+- Control Panel now shows a small status line and temporarily disables all action buttons while an action is running.
+- Added internal teleport-animation hints to Fey Step activity data so external animation modules are less likely to fight the built-in snap/fade teleport flow.
+
+## v0.21.8
 
 - Fixed Fey Step movement appearing as a normal walking animation.
 - Added `TFRMoveTokenAsTeleport()` to update token position with zero-duration/no-animation options.
 - Fey Step now fully hides the token during the position update, then fades it back in at the destination.
-
-# Changelog
 
 ## v0.21.7
 
@@ -730,7 +742,6 @@ ReferenceError: TFRPickCanvasPoint is not defined
 await FirstRelics.openControlPanel()
 ```
 
-
 ## v0.17.7
 
 ### Fixed
@@ -747,7 +758,6 @@ await FirstRelics.openControlPanel()
 - This version does not patch the existing dashboard markup.
 - The control panel is standalone to avoid breaking module initialization.
 
-
 ## v0.17.5
 
 ### Fixed
@@ -763,7 +773,6 @@ await FirstRelics.openControlPanel()
 ```js
 await FirstRelics.feyStep()
 ```
-
 
 ## v0.17.4
 
@@ -786,7 +795,6 @@ await FirstRelics.auditActivityTemplates()
 ### Changed
 - Teleport abilities are now classified through the template layer instead of one-off handling.
 
-
 ## v0.17.3
 
 ### Changed
@@ -801,7 +809,6 @@ await FirstRelics.auditActivityTemplates()
 - Coordinate-based `FirstRelics.feyStep({ x, y })` remains available for controlled testing.
 - UI crosshair/target picking will be added in a later pass.
 
-
 ## v0.17.2
 
 ### Added
@@ -811,7 +818,6 @@ await FirstRelics.auditActivityTemplates()
 
 ### Notes
 - This is coordinate-based for now. UI target picking will come later.
-
 
 ## v0.17.1
 
@@ -830,7 +836,6 @@ await FirstRelics.testAutomationEngine("cloak_feywilds", "active1")
 ### Notes
 - This version does not yet apply real effects or movement.
 - It prepares the shared execution layer for Cloak of Verdant Paths automation.
-
 
 ## v0.17.0
 
@@ -885,22 +890,3 @@ await FirstRelics.auditSprint1()
 - Diagnostics.
 - Detailed activity audit tools.
 - Test Lab reset and restore tools.
-
-## v0.21.9
-
-- Added Fey Step duplicate-prompt protection for chat-card automation.
-- Added per-token Fey Step in-flight locking so repeated chat hooks cannot open multiple destination pickers.
-- Fixed Fey Step result metadata so sheet-triggered uses report `chargesSpent: 0` when dnd5e already consumed the resource.
-- Dashboard now remembers the last opened tab while switching relics or reopening during the same session.
-- Control Panel now shows a small status line and temporarily disables all action buttons while an action is running.
-- Added internal teleport-animation hints to Fey Step activity data so external animation modules are less likely to fight the built-in snap/fade teleport flow.
-
-## v0.22.0
-
-- Added **Cloak Quick Actions** to the GM Control Panel.
-- Added Control Panel buttons for Fey Step, Arrow Mark Target, Nature's Pursuit, Verdant Snare Note, Avatar, Signature, and Cloak automation audit.
-- Added `FirstRelics.useCloakAbility(actorOrId, abilityId, options)`.
-- Added `FirstRelics.auditCloakAutomation()`.
-- Updated Cloak quick actions so non-Fey Step uses write to the relic timeline.
-- Updated `TFRUseCloakAbility("feyStep")` to call the working 60 ft Fey Step picker instead of posting an old manual movement note.
-- Kept the stable snap teleport behavior; no forced particle animation added in this version.

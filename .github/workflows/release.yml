@@ -1,6 +1,6 @@
 name: Release
 
-# Publish a GitHub release whose tag is v<version> (for example v1.2.0).
+# Publish a GitHub release whose tag is v<version> (for example v0.7.6).
 # This workflow points module.json at that release and attaches
 # module.json + module.zip, so Foundry can install and update from:
 #   https://github.com/<owner>/<repo>/releases/latest/download/module.json
@@ -17,7 +17,6 @@ jobs:
     runs-on: ubuntu-latest
     env:
       INCLUDE: "module.json README.md CHANGELOG.md LICENSE.md scripts src styles lang data art"
-      EXCLUDE: "art/icons/v1/_contact-sheet.png"
     steps:
       - uses: actions/checkout@v4
 
@@ -42,11 +41,7 @@ jobs:
 
       - name: Build module.zip
         run: |
-          if [ -n "$EXCLUDE" ]; then
-            zip -r module.zip $INCLUDE -x $EXCLUDE
-          else
-            zip -r module.zip $INCLUDE
-          fi
+          zip -r module.zip $INCLUDE
 
       - name: Attach files to the release
         env:
