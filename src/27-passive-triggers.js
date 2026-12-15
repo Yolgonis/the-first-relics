@@ -22,7 +22,7 @@ import { TFRDistanceFeet } from "./19-fey-step.js";
 // Once-per-long-rest uses are stored on the relic item and cleared by a long rest.
 
 /** True when the passive at `index` is unlocked on this relic item and its effects are active. */
-function TFRPassiveActive(item, index) {
+export function TFRPassiveActive(item, index) {
   if (!item?.getFlag?.(TFR_MODULE_ID, "relicId")) return false;
   if (index >= TFRUnlockedPassiveCount(TFRRelicItemStage(item))) return false;
   if (TFRRelicFeaturesAreBlocked(item)) return false;
@@ -38,7 +38,7 @@ function TFRActivePassiveItem(actor, relicId, index) {
 }
 
 /** The relic bonus of an item, read from its relic bonus effect so synchronous hooks can use it. */
-function TFRItemRelicBonus(item) {
+export function TFRItemRelicBonus(item) {
   const effect = TFRRelicBonusEffect(item);
   const change = (effect?.changes || []).find(c => c.key === "system.attributes.ac.bonus");
   return Math.abs(Number(String(change?.value ?? "1").replace(/\s/g, ""))) || 1;
@@ -281,7 +281,7 @@ function TFRFindZeroHpSave(actor) {
   return null;
 }
 
-function TFRPreventDropToZero(actor, changes, options) {
+export function TFRPreventDropToZero(actor, changes, options) {
   if (options?.tfrPassive) return;
   const next = TFRUpdateValue(changes, "system.attributes.hp.value");
   if (typeof next !== "number" || next > 0) return;
@@ -317,7 +317,7 @@ function TFRIsHuntersMark(item) {
 }
 
 /** Unbroken Mark: casting or moving Hunter's Mark doesn't start concentration. */
-function TFRUnbrokenMark(activity, usageConfig) {
+export function TFRUnbrokenMark(activity, usageConfig) {
   if (!TFRIsHuntersMark(activity?.item) || !usageConfig?.concentration) return;
   if (!TFRActivePassiveItem(activity.actor, "cloak_feywilds", 0)) return;
   usageConfig.concentration.begin = false;
@@ -333,7 +333,7 @@ async function TFRShroudOfLeaves(actor) {
 }
 
 /** Marked Quarry (die step), the avatar (doubled dice) and the signature (maximized) on Hunter's Mark damage. */
-function TFRHuntersMarkDamage(config) {
+export function TFRHuntersMarkDamage(config) {
   const activity = config?.subject;
   if (activity?.type !== "damage" || !TFRIsHuntersMark(activity.item)) return;
   const actor = activity.actor;
@@ -389,7 +389,7 @@ async function TFRPassivesAfterActivity(activity, usage) {
 
 // ---- Divine Smite damage: Crowned Smite (Crown of the Conqueror) ----
 
-function TFRAddCrownedSmite(config) {
+export function TFRAddCrownedSmite(config) {
   const activity = config?.subject;
   const spell = activity?.item;
   if (activity?.type !== "damage" || spell?.type !== "spell" || spell.system?.identifier !== "divine-smite") return;
@@ -410,7 +410,7 @@ const TFR_SPELL_DAMAGE_PASSIVES = [
   { relicId: "vestments_first_saint", index: 3, sourceClass: "cleric", ability: "wis", flag: "radiantSermonTurn" }
 ];
 
-function TFRAddSpellDamagePassive(config) {
+export function TFRAddSpellDamagePassive(config) {
   const activity = config?.subject;
   const spell = activity?.item;
   if (!activity || activity.type === "heal" || spell?.type !== "spell") return;
@@ -428,7 +428,7 @@ function TFRAddSpellDamagePassive(config) {
 
 // ---- Healing given and received: Saint's Grace (Vestments), Nature's Blessing (Yggdrasil) ----
 
-function TFRAddHealingGiven(config) {
+export function TFRAddHealingGiven(config) {
   const activity = config?.subject;
   if (activity?.type !== "heal") return;
   const types = activity.healing?.types;
@@ -439,7 +439,7 @@ function TFRAddHealingGiven(config) {
   if (roll?.parts) roll.parts.push(String(TFRProficiency(actor)));
 }
 
-function TFRAddHealingReceived(actor, damages) {
+export function TFRAddHealingReceived(actor, damages) {
   if (!TFRActivePassiveItem(actor, "heart_yggdrasil", 0)) return;
   const healing = damages.find(damage => damage.type === "healing" && Number(damage.value) > 0);
   if (healing) healing.value = Number(healing.value) + TFRProficiency(actor);
@@ -457,7 +457,7 @@ function TFRIsRaging(actor) {
 /** Primal Hide: while raging, elemental damage the bearer doesn't already resist is halved. */
 const TFR_PRIMAL_HIDE_TYPES = ["acid", "cold", "fire", "lightning", "poison", "thunder"];
 
-function TFRPrimalHideDamage(actor, damages) {
+export function TFRPrimalHideDamage(actor, damages) {
   if (!TFRActivePassiveItem(actor, "girdle_unbroken", 0) || !TFRIsRaging(actor)) return;
   const resisted = actor.system?.traits?.dr?.value;
   for (const damage of damages) {
@@ -476,7 +476,7 @@ function TFRWillBeforeWoundItem(actor) {
 
 // Damage previews also call calculateDamage, so the once-per-round use is recorded only when the
 // damage is actually applied (TFRMarkWillBeforeWound).
-function TFRReduceRagingDamage(actor, damages) {
+export function TFRReduceRagingDamage(actor, damages) {
   const girdle = TFRWillBeforeWoundItem(actor);
   if (!girdle) return;
   let remaining = TFRItemRelicBonus(girdle);
@@ -499,7 +499,7 @@ function TFRMarkWillBeforeWound(actor, amount) {
 // ---- Sneak Attack and damage taken: Deepened Shadows, Umbral Shroud (Cloak of the Umbral Veil) ----
 
 /** Deepened Shadows: one extra die on the Sneak Attack damage roll. */
-function TFRAddDeepenedShadows(config) {
+export function TFRAddDeepenedShadows(config) {
   const activity = config?.subject;
   if (activity?.type !== "damage" || activity.item?.system?.identifier !== "sneak-attack") return;
   if (!TFRActivePassiveItem(activity.actor, "cloak_shadowfell", 0)) return;
@@ -537,7 +537,7 @@ function TFRMarkUmbralShroud(actor, amount) {
 
 // ---- Warlock damage: Borrowed Power (Chains of the Patron) ----
 
-function TFRAddBorrowedPower(config) {
+export function TFRAddBorrowedPower(config) {
   const activity = config?.subject;
   const spell = activity?.item;
   if (!activity || activity.type === "heal" || spell?.type !== "spell") return;

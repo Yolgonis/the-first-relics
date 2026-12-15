@@ -34,7 +34,7 @@ async function TFRFindSystemItemTemplateByName(name) {
   return null;
 }
 
-function TFRPrepareFeatureItemData(templateItem, {
+export function TFRPrepareFeatureItemData(templateItem, {
   name,
   img,
   description,
@@ -769,7 +769,7 @@ export async function TFRAuditSpellbookFeatures() {
 
 
 
-function TFRIsRelicGeneratedActorItem(item) {
+export function TFRIsRelicGeneratedActorItem(item) {
   if (!item) return false;
   const flags = item.flags?.["the-first-relics"] || {};
 

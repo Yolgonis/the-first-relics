@@ -1,0 +1,122 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { relics } from "./foundry-stub.mjs";
+import { TFR_FINAL_FORM_BONUS, TFR_FINAL_FORM_CHARGES, TFR_MODULE_ID } from "../src/00-core.js";
+import { TFRAttunementForStage } from "../src/01-stages-and-text.js";
+import { TFRBuildDescription, TFRBuildNativeActivityEffects, TFRGetAbilityDefinition } from "../src/03-activities.js";
+import {
+  TFRBuildItem,
+  TFRClearLockedActivities,
+  TFRHasUniversalRelicBonus,
+  TFRRelicBonusEffect,
+  TFRRelicItemSignatureUnlocked,
+  TFRRelicItemStage,
+  TFRUnlockedActivitySlots
+} from "../src/04-items.js";
+
+// [stage, signature unlocked]; the last one is the Final Form.
+const FORMS = [["dormant", false], ["awakened", false], ["exalted", false], ["exalted", true]];
+const eachForm = fn => {
+  for (const relic of relics) for (const [stage, signature] of FORMS) fn(relic, stage, signature, `${relic.id} ${stage}${signature ? " final" : ""}`);
+};
+
+test("a built relic item carries its identity, stage flags and art", () => {
+  eachForm((relic, stage, signature, label) => {
+    const item = TFRBuildItem(relic, stage, 1, signature);
+    assert.equal(item.name, relic.name, label);
+    assert.equal(item.img, relic.icon, label);
+    assert.equal(item.system.attunement, TFRAttunementForStage(stage), label);
+    assert.equal(item.flags[TFR_MODULE_ID].relicId, relic.id, label);
+    assert.equal(TFRRelicItemStage(item), stage, label);
+    assert.equal(TFRRelicItemSignatureUnlocked(item), signature, label);
+    assert.equal(item.flags[TFR_MODULE_ID].finalForm, signature, label);
+  });
+});
+
+test("charges follow the stage and rise to the Final Form maximum", () => {
+  eachForm((relic, stage, signature, label) => {
+    const expected = signature ? TFR_FINAL_FORM_CHARGES : relic.stages[stage].charges;
+    const { uses } = TFRBuildItem(relic, stage, 1, signature).system;
+    assert.equal(uses.max, String(expected), label);
+    assert.equal(uses.spent, 0, label);
+  });
+});
+
+test("only the activities unlocked at the stage are built", () => {
+  eachForm((relic, stage, signature, label) => {
+    const { activities } = TFRBuildItem(relic, stage, 1, signature).system;
+    assert.deepEqual(Object.keys(activities), TFRUnlockedActivitySlots(stage, signature), label);
+    for (const [slot, activity] of Object.entries(activities)) {
+      assert.equal(activity.flags[TFR_MODULE_ID].relicId, relic.id, `${label} ${slot}`);
+      assert.equal(activity.flags[TFR_MODULE_ID].slot, slot, `${label} ${slot}`);
+      assert.equal(activity.name, TFRGetAbilityDefinition(relic, slot).name, `${label} ${slot}`);
+      assert.ok(activity.type, `${label} ${slot} type`);
+    }
+  });
+});
+
+test("activity sort values keep the slot order", () => {
+  eachForm((relic, stage, signature, label) => {
+    const sorts = Object.values(TFRBuildItem(relic, stage, 1, signature).system.activities).map(activity => activity.sort);
+    assert.deepEqual(sorts, [...sorts].sort((a, b) => a - b), label);
+    assert.equal(new Set(sorts).size, sorts.length, label);
+  });
+});
+
+test("every built item has one relic bonus effect with the stage bonus", () => {
+  eachForm((relic, stage, signature, label) => {
+    const item = TFRBuildItem(relic, stage, 1, signature);
+    const bonus = signature ? TFR_FINAL_FORM_BONUS : relic.stages[stage].bonus;
+    assert.equal(item.effects.filter(effect => effect.flags?.[TFR_MODULE_ID]?.relicBonus).length, 1, label);
+    assert.ok(TFRRelicBonusEffect(item).transfer, label);
+    assert.ok(TFRHasUniversalRelicBonus(item, bonus), `${label} +${bonus}`);
+    assert.equal(TFRHasUniversalRelicBonus(item, bonus + 1), false, `${label} not +${bonus + 1}`);
+  });
+});
+
+test("effects an activity applies exist on the item", () => {
+  eachForm((relic, stage, signature, label) => {
+    const item = TFRBuildItem(relic, stage, 1, signature);
+    const ids = item.effects.map(effect => effect._id).filter(Boolean);
+    assert.equal(new Set(ids).size, ids.length, `${label} effect ids are unique`);
+    for (const [slot, activity] of Object.entries(item.system.activities)) {
+      for (const ref of activity.effects || []) assert.ok(ids.includes(ref._id), `${label} ${slot} -> ${ref._id}`);
+    }
+    const native = TFRBuildNativeActivityEffects(relic, stage, signature);
+    for (const effect of native) assert.ok(ids.includes(effect._id), `${label} native effect ${effect._id}`);
+  });
+});
+
+test("the true name stays sealed until the signature unlocks", () => {
+  for (const relic of relics) {
+    for (const stage of ["dormant", "awakened", "exalted"]) {
+      const sealed = TFRBuildDescription(relic, stage, false);
+      assert.ok(!sealed.includes(relic.trueName.name), `${relic.id} ${stage} hides ${relic.trueName.name}`);
+      assert.ok(sealed.includes("???"), `${relic.id} ${stage}`);
+    }
+    assert.ok(TFRBuildDescription(relic, "exalted", true).includes(relic.trueName.full), `${relic.id} reveals its true name`);
+  }
+});
+
+test("the description lists exactly the passives unlocked at the stage", () => {
+  const name = html => html.match(/<strong>(.*?)\.?<\/strong>/)[1];
+  for (const relic of relics) {
+    for (const [stage, count] of [["dormant", 2], ["awakened", 3], ["exalted", 4]]) {
+      const text = TFRBuildDescription(relic, stage, false);
+      relic.features.passives.forEach((passive, index) => {
+        assert.equal(text.includes(name(passive)), index < count, `${relic.id} ${stage} passive ${index}`);
+      });
+    }
+  }
+});
+
+test("clearing locked activities deletes every slot that is not kept", async () => {
+  const updates = [];
+  const item = { system: { activities: { active1: {}, active3: {}, avatar: {}, stray: {} } }, update: async patch => updates.push(patch) };
+  assert.equal(await TFRClearLockedActivities(item, ["active1", "active2"]), true);
+  assert.deepEqual(Object.keys(updates[0]).sort(), [
+    "system.activities.-=active3", "system.activities.-=active4", "system.activities.-=avatar",
+    "system.activities.-=signature", "system.activities.-=stray"
+  ]);
+  assert.equal(await TFRClearLockedActivities(null), false);
+});
