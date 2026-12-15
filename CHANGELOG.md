@@ -1,5 +1,9 @@
 # Changelog
 
+## v0.9.3
+
+- The Bandolier of the First Slayer's true name is now "Vesk'ra, The Vigil That Named the Dark", completing the removal of its eye motif.
+
 ## v0.9.2
 
 - New art and appearance text for the Bandolier of the First Slayer: the eye motif is gone, replaced by a monster hunter's kit of vials, stakes, silver specimen plates and a fang trophy.

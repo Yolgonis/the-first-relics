@@ -4689,8 +4689,8 @@
     "name": "Bandolier of the First Slayer",
     "trueName": {
       "name": "Vesk'ra",
-      "title": "The Eye That Named the Dark",
-      "full": "Vesk'ra, The Eye That Named the Dark",
+      "title": "The Vigil That Named the Dark",
+      "full": "Vesk'ra, The Vigil That Named the Dark",
       "unlockAffinity": 1000,
       "revealed": false
     },
@@ -5022,7 +5022,7 @@
         "A weary hunter holds a lantern against the endless dark.",
         "She asks what you see, and you name every shape beyond the light.",
         "She places the lantern in your hands and walks home.",
-        "The name burns behind your eyes: Vesk'ra, The Eye That Named the Dark."
+        "The name burns in your chest: Vesk'ra, The Vigil That Named the Dark."
       ]
     },
     "lore": {
