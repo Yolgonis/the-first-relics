@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.3
+
+- Relic effects now target the dnd5e 6 fields directly: speeds (`movement.speeds.*`), truesight (`senses.ranges.truesight`), the concentration and Constitution save bonuses (`concentration.roll.bonus`, `abilities.con.save.roll.bonus`) and initiative (`init.roll.bonus`). The old paths still worked through dnd5e's compatibility layer, which dnd5e 7 removes. Relic items already in a world keep their effects until their next stage change rebuilds them.
+
 ## v1.0.2
 
 - Fixed: in a world with DAE, every CUSTOM effect change raised "TFR_CUSTOM_BOOLEAN_KEYS is not defined" in the console (since 1.0.0). The hook that resolves hover from older relic effects referred to a constant that had been renamed.

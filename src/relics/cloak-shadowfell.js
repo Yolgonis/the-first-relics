@@ -26,7 +26,7 @@ export default {
   /** Active Effect changes applied when an ability is used, by slot. `bonus` is the stage bonus. */
   abilityEffects: ({ bonus, add, upgrade, override, custom }) => ({
     avatar: [
-      { key: "system.attributes.movement.fly", mode: upgrade, value: "40", priority: 20 },
+      { key: "system.attributes.movement.speeds.fly", mode: upgrade, value: "40", priority: 20 },
       { key: "system.attributes.movement.hover", mode: override, value: "true", priority: 20 },
       { key: "system.traits.dr.value", mode: add, value: "necrotic", priority: 20 },
       { key: "flags.the-first-relics.ignoreOpportunityAttacks", mode: override, value: "true", priority: 20 }

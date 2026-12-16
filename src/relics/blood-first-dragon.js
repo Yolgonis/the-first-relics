@@ -27,7 +27,7 @@ export default {
   avatarRider: { on: "any", limit: "turn", dice: "2d10", type: "fire" },
   /** Always-on passives as Active Effects: passive index -> { changes, aura?, note? }. */
   passiveEffects: {
-    1: { changes: [["system.traits.dr.value", "ADD", "fire"], ["system.abilities.con.bonuses.save", "ADD", "+{bonus}"]] }
+    1: { changes: [["system.traits.dr.value", "ADD", "fire"], ["system.abilities.con.save.roll.bonus", "ADD", "+{bonus}"]] }
   },
   /** Passives run by hooks in 27-passive-triggers.js: passive index -> { note? }. */
   passiveTriggers: { 0: {}, 3: {} },
@@ -35,14 +35,14 @@ export default {
   abilityEffects: ({ bonus, add, upgrade, override, custom }) => ({
     active2: ["mwak", "rwak", "msak", "rsak"].map(type => ({ key: `system.rolls.damage.${type}.bonus`, mode: add, value: "+2d6[fire]", priority: 20 })),
     avatar: [
-      { key: "system.attributes.movement.fly", mode: upgrade, value: "80", priority: 20 },
+      { key: "system.attributes.movement.speeds.fly", mode: upgrade, value: "80", priority: 20 },
       { key: "system.attributes.movement.hover", mode: override, value: "true", priority: 20 },
       { key: "system.traits.dr.value", mode: add, value: "fire", priority: 20 },
       { key: "system.traits.dr.value", mode: add, value: "cold", priority: 20 },
       { key: "system.traits.dr.value", mode: add, value: "lightning", priority: 20 },
     ],
     signature: [
-      { key: "system.attributes.movement.fly", mode: upgrade, value: "80", priority: 20 },
+      { key: "system.attributes.movement.speeds.fly", mode: upgrade, value: "80", priority: 20 },
       { key: "system.attributes.movement.hover", mode: override, value: "true", priority: 20 },
       ...["acid", "bludgeoning", "cold", "fire", "force", "lightning", "necrotic", "piercing", "poison", "psychic", "radiant", "slashing", "thunder"]
         .map(type => ({ key: "system.traits.dr.value", mode: add, value: type, priority: 20 })),

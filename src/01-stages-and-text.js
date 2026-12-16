@@ -210,7 +210,7 @@ export function TFRAvatarEffect(relic) {
     transfer: false,
     disabled: true,
     changes: [
-      { key: "system.attributes.movement.fly", mode: TFRMode("UPGRADE"), value: "40", priority: 20 },
+      { key: "system.attributes.movement.speeds.fly", mode: TFRMode("UPGRADE"), value: "40", priority: 20 },
       { key: "system.attributes.movement.hover", mode: TFRMode("OVERRIDE"), value: "true", priority: 20 },
       { key: "system.rolls.ability.save.bonus", mode: TFRMode("ADD"), value: "+1", priority: 20 }
     ],

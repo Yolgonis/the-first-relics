@@ -34,7 +34,7 @@ export default {
   abilityEffects: ({ bonus, add, upgrade, override, custom }) => ({
     active2: [{ key: "system.attributes.ac.bonus", mode: add, value: "4", priority: 20 }],
     avatar: [
-      { key: "system.attributes.movement.fly", mode: upgrade, value: "30", priority: 20 },
+      { key: "system.attributes.movement.speeds.fly", mode: upgrade, value: "30", priority: 20 },
       { key: "system.attributes.movement.hover", mode: override, value: "true", priority: 20 },
       { key: "system.traits.dr.value", mode: add, value: "bludgeoning", priority: 20 },
       { key: "system.traits.dr.value", mode: add, value: "piercing", priority: 20 },

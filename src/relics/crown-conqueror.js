@@ -30,7 +30,7 @@ export default {
   /** Active Effect changes applied when an ability is used, by slot. `bonus` is the stage bonus. */
   abilityEffects: ({ bonus, add, upgrade, override, custom }) => ({
     avatar: [
-      { key: "system.attributes.movement.fly", mode: upgrade, value: "30", priority: 20 },
+      { key: "system.attributes.movement.speeds.fly", mode: upgrade, value: "30", priority: 20 },
       { key: "system.attributes.movement.hover", mode: override, value: "true", priority: 20 },
       { key: "system.traits.dr.value", mode: add, value: "psychic", priority: 20 },
       { key: "system.rolls.damage.mwak.bonus", mode: add, value: "+1d8[radiant]", priority: 20 }
@@ -42,6 +42,6 @@ export default {
     active3: { itemUses: { identifier: "channel-divinity-paladin", amount: 1 } },
     active4: { note: "March of Kings is manual: each chosen ally within 30 ft who can hear you can use its reaction to move up to half its speed or make one weapon attack." },
     avatar: { selfEffect: true, note: "While King Eternal lasts, the radius of your Aura of Protection increases by 10 feet." },
-    signature: { condition: "frightened", targetName: "Kneeling — The World Shall Kneel", rounds: 10, seconds: 60, extraTargetChanges: [{ key: "system.attributes.movement.walk", mode: mode("OVERRIDE"), value: "0", priority: 20 }, { key: "system.attributes.movement.fly", mode: mode("OVERRIDE"), value: "0", priority: 20 }, { key: "system.attributes.movement.climb", mode: mode("OVERRIDE"), value: "0", priority: 20 }, { key: "flags.midi-qol.noReactions", mode: mode("OVERRIDE"), value: "1", priority: 20 }], alsoProne: true }
+    signature: { condition: "frightened", targetName: "Kneeling — The World Shall Kneel", rounds: 10, seconds: 60, extraTargetChanges: [{ key: "system.attributes.movement.speeds.walk", mode: mode("OVERRIDE"), value: "0", priority: 20 }, { key: "system.attributes.movement.speeds.fly", mode: mode("OVERRIDE"), value: "0", priority: 20 }, { key: "system.attributes.movement.speeds.climb", mode: mode("OVERRIDE"), value: "0", priority: 20 }, { key: "flags.midi-qol.noReactions", mode: mode("OVERRIDE"), value: "1", priority: 20 }], alsoProne: true }
   })
 };

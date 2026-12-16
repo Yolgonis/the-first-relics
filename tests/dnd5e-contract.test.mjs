@@ -73,10 +73,10 @@ test("contract entries are well formed and unique", () => {
 });
 
 test("an effect key that stops changing the actor is reported with the relic that uses it", () => {
-  const result = TFRCheckDnd5eContract(environment({ deadKeys: ["system.attributes.movement.fly"] }));
+  const result = TFRCheckDnd5eContract(environment({ deadKeys: ["system.attributes.movement.speeds.fly"] }));
   assert.equal(result.ok, false);
   assert.ok(result.ineffective.length >= 2, "flight speeds of 30 and 40 feet");
-  assert.ok(result.ineffective.every(change => change.key === "system.attributes.movement.fly"));
+  assert.ok(result.ineffective.every(change => change.key === "system.attributes.movement.speeds.fly"));
   const sources = result.ineffective.map(change => change.source).join(", ");
   for (const relicId of ["girdle_unbroken avatar", "chains_patron avatar", "cloak_shadowfell avatar"]) assert.ok(sources.includes(relicId), relicId);
 });
@@ -86,6 +86,6 @@ test("every relic effect change is collected once with its source", () => {
   assert.ok(changes.length > 50);
   assert.ok(changes.every(change => change.key.startsWith("system.") && change.value !== "" && change.source));
   assert.ok(changes.some(change => change.source === "universal relic bonus"));
-  assert.ok(changes.some(change => change.key === "system.attributes.concentration.bonuses.save" && change.source.startsWith("mantle_first_seer")));
+  assert.ok(changes.some(change => change.key === "system.attributes.concentration.roll.bonus" && change.source.startsWith("mantle_first_seer")));
   assert.ok(!changes.some(change => change.value.includes("{bonus}")));
 });

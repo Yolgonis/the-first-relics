@@ -26,7 +26,7 @@ export default {
   },
   /** Always-on passives as Active Effects: passive index -> { changes, aura?, note? }. */
   passiveEffects: {
-    0: { changes: [["system.attributes.concentration.bonuses.save", "ADD", "+{bonus}"], ["system.traits.dr.value", "ADD", "psychic"]] }
+    0: { changes: [["system.attributes.concentration.roll.bonus", "ADD", "+{bonus}"], ["system.traits.dr.value", "ADD", "psychic"]] }
   },
   /** Passives run by hooks in 27-passive-triggers.js: passive index -> { note? }. */
   passiveTriggers: { 1: { note: "chronicle" }, 2: {}, 3: {} },
@@ -34,9 +34,9 @@ export default {
   abilityEffects: ({ bonus, add, upgrade, override, custom }) => ({
     active1: [{ key: "system.attributes.ac.bonus", mode: add, value: "+5", priority: 20 }],
     avatar: [
-      { key: "system.attributes.movement.fly", mode: upgrade, value: "30", priority: 20 },
+      { key: "system.attributes.movement.speeds.fly", mode: upgrade, value: "30", priority: 20 },
       { key: "system.attributes.movement.hover", mode: override, value: "true", priority: 20 },
-      { key: "system.attributes.senses.truesight", mode: upgrade, value: "30", priority: 20 },
+      { key: "system.attributes.senses.ranges.truesight", mode: upgrade, value: "30", priority: 20 },
       { key: "system.rolls.ability.check.bonus", mode: add, value: `+${bonus}`, priority: 20 },
       { key: "system.rolls.ability.save.bonus", mode: add, value: `+${bonus}`, priority: 20 }
     ]

@@ -201,8 +201,8 @@ test("hover is an OVERRIDE change, and older CUSTOM ones are migrated", async ()
   assert.ok(hover.length > 0);
   assert.ok(hover.every(change => Number(change.mode) === 5), "CUSTOM changes on a schema field never reach the hook in Foundry 14");
   const key = "system.attributes.movement.hover";
-  assert.deepEqual(TFRFixBooleanChanges([{ key, type: "custom", value: true, priority: 20 }, { key: "system.attributes.movement.fly", type: "upgrade", value: "30" }]),
-    [{ key, type: "override", value: "true", priority: 20 }, { key: "system.attributes.movement.fly", type: "upgrade", value: "30" }]);
+  assert.deepEqual(TFRFixBooleanChanges([{ key, type: "custom", value: true, priority: 20 }, { key: "system.attributes.movement.speeds.fly", type: "upgrade", value: "30" }]),
+    [{ key, type: "override", value: "true", priority: 20 }, { key: "system.attributes.movement.speeds.fly", type: "upgrade", value: "30" }]);
   assert.deepEqual(TFRFixBooleanChanges([{ key, mode: 0, value: "true" }]), [{ key, mode: 5, value: "true" }]);
   assert.equal(TFRFixBooleanChanges([{ key, type: "override", value: "true" }]), null);
 });

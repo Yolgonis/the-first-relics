@@ -34,7 +34,7 @@ export default {
       ...["mwak", "rwak", "msak", "rsak"].map(type => ({ key: `system.rolls.attack.${type}.bonus`, mode: add, value: "+1d4", priority: 20 }))
     ],
     avatar: [
-      { key: "system.attributes.movement.fly", mode: upgrade, value: "40", priority: 20 },
+      { key: "system.attributes.movement.speeds.fly", mode: upgrade, value: "40", priority: 20 },
       { key: "system.attributes.movement.hover", mode: override, value: "true", priority: 20 },
       { key: "system.traits.dr.value", mode: add, value: "radiant", priority: 20 }
     ]

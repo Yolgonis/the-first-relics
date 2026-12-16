@@ -249,7 +249,7 @@ function TFRCloakItemEffect(slot, relic, itemName = "") {
       transfer: false,
       disabled: false,
       changes: [
-        { key: "system.attributes.movement.walk", mode: TFRMode("ADD"), value: "10", priority: 20 }
+        { key: "system.attributes.movement.speeds.walk", mode: TFRMode("ADD"), value: "10", priority: 20 }
       ],
       duration: { rounds: 10, seconds: 60 },
       flags: { dae: { transfer: false, stackable: "noneName", specialDuration: [] } }

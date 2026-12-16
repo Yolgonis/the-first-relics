@@ -32,7 +32,7 @@ export default {
       ...["bludgeoning", "piercing", "slashing"].map(type => ({ key: "system.traits.dr.value", mode: add, value: type, priority: 20 }))
     ],
     avatar: [
-      { key: "system.attributes.movement.fly", mode: upgrade, value: "30", priority: 20 },
+      { key: "system.attributes.movement.speeds.fly", mode: upgrade, value: "30", priority: 20 },
       { key: "system.attributes.movement.hover", mode: override, value: "true", priority: 20 },
       ...["acid", "cold", "fire", "lightning", "poison"].map(type => ({ key: "system.traits.dr.value", mode: add, value: type, priority: 20 })),
       { key: "system.rolls.damage.mwak.bonus", mode: add, value: "+1d8[poison]", priority: 20 }

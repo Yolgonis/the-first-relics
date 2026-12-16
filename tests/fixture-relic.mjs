@@ -29,7 +29,7 @@ export function registerFixtureRelic() {
       avatar: { ...source.abilities.avatar, name: "Fixture Avatar" }
     },
     avatarRider: { on: "weapon", limit: "own-turn", dice: "1d8", type: "psychic" },
-    passiveEffects: { 0: { changes: [["system.attributes.init.bonus", "ADD", "+{bonus}"]], noteText: "Initiative is automated by the fixture." } },
+    passiveEffects: { 0: { changes: [["system.attributes.init.roll.bonus", "ADD", "+{bonus}"]], noteText: "Initiative is automated by the fixture." } },
     passiveTriggers: { 3: {} }
   };
   TFRRegisterRelic({ data, definition });
