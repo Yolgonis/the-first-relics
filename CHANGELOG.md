@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.2
+
+- Fixed: in a world with DAE, every CUSTOM effect change raised "TFR_CUSTOM_BOOLEAN_KEYS is not defined" in the console (since 1.0.0). The hook that resolves hover from older relic effects referred to a constant that had been renamed.
+
 ## v1.0.1
 
 - With several GMs connected: a change that timed out because the active GM's browser tab was frozen is no longer applied when that tab wakes up. Before, the GM who asked was told nothing had changed, and the change arrived up to a minute later.

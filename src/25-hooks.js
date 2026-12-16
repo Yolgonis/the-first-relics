@@ -23,6 +23,7 @@ import {
   TFRCreateRelics,
   TFRDowngradeItem,
   TFRMigrateBooleanChanges,
+  TFR_BOOLEAN_CHANGE_KEYS,
   TFRRefreshActorAndItemSheets,
   TFRReportUnknownRelicItems,
   TFRSyncAllPassiveEffects,
@@ -131,7 +132,7 @@ import { TFRPassiveStatus, TFRRegisterPassiveTriggers } from "./27-passive-trigg
  * world with DAE may still hold until that migration has run.
  */
 Hooks.on("applyActiveEffect", (actor, change, current, delta, changes) => {
-  if (!TFR_CUSTOM_BOOLEAN_KEYS.has(change?.key)) return;
+  if (!TFR_BOOLEAN_CHANGE_KEYS.has(change?.key)) return;
   changes[change.key] = String(change.value).trim().toLowerCase() === "true";
 });
 

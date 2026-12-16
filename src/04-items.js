@@ -802,7 +802,7 @@ TFRBuildItemEffects = TFRContentScoped(TFRBuildItemEffects);
 TFRBuildActivities = TFRContentScoped(TFRBuildActivities);
 TFRCloneRelicItemDataForStage = TFRContentScoped(TFRCloneRelicItemDataForStage);
 
-const TFR_BOOLEAN_CHANGE_KEYS = new Set(["system.attributes.movement.hover"]);
+export const TFR_BOOLEAN_CHANGE_KEYS = new Set(["system.attributes.movement.hover"]);
 
 /**
  * Relic effects written before 1.0.0 set hover with a CUSTOM change, which only DAE resolved.
