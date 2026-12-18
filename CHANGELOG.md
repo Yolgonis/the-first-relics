@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.4
+
+- The Universal Relic Bonus now also raises the save DCs of the bearer's own features. dnd5e already applied it to spells and to features whose DC is set to an ability, but not to features whose DC is written as a formula: the 2024 Monk's Elemental Strikes, Grapple and Shove on Unarmed Strike, and other class features like them stayed at their base DC. A relic's own abilities and fixed DCs such as a magic item's are unchanged. The line is added to a relic item's description the next time the item changes form.
+
 ## v1.0.3
 
 - Relic effects now target the dnd5e 6 fields directly: speeds (`movement.speeds.*`), truesight (`senses.ranges.truesight`), the concentration and Constitution save bonuses (`concentration.roll.bonus`, `abilities.con.save.roll.bonus`) and initiative (`init.roll.bonus`). The old paths still worked through dnd5e's compatibility layer, which dnd5e 7 removes. Relic items already in a world keep their effects until their next stage change rebuilds them.

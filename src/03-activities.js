@@ -56,6 +56,7 @@ export function TFRBuildDescription(relic, stage, signatureUnlocked = false) {
       <li><strong>${TFRT("+{bonus} AC", { bonus: b })}</strong></li>
       <li><strong>${TFRT("+{bonus} to all saving throws", { bonus: b })}</strong></li>
       <li>${TFRT("<strong>+{bonus} Spell Save DC</strong>, if the bearer has Spellcasting or Pact Magic", { bonus: b })}</li>
+      <li>${TFRT("<strong>+{bonus} to the save DCs of the bearer's own features</strong>, such as class features, Grapple and Shove", { bonus: b })}</li>
       <li>${TFRT("<strong>+{bonus} spell attack rolls</strong>, if the bearer uses spell attacks", { bonus: b })}</li>
       <li>${TFRT("<strong>+{bonus} weapon attack and weapon damage rolls</strong>, if the bearer uses weapons or unarmed strikes", { bonus: b })}</li>
     </ul>
