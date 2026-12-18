@@ -30,6 +30,9 @@ test("only a feature DC written as a formula from the bearer's own numbers is mi
   assert.equal(TFRFeatureSaveDcBonus(save(plain("spell"), actor, { calculation: "spellcasting", formula: "" })), 0);
   assert.equal(TFRFeatureSaveDcBonus(save(plain("spell"), actor, { calculation: "", formula: "8 + @prof + @mod" })), 0, "a spell is never a feature");
   assert.equal(TFRFeatureSaveDcBonus(save(plain("consumable"), actor, { calculation: "", formula: "15" })), 0, "a fixed DC belongs to the item");
+  assert.equal(TFRFeatureSaveDcBonus(save(plain("feat"), actor, { calculation: "", formula: "@abilities.wis.dc" })), 0, "an ability DC already contains it");
+  assert.equal(TFRFeatureSaveDcBonus(save(plain("feat"), actor, { calculation: "", formula: "@attributes.spell.dc + 1" })), 0, "the spell save DC already contains it");
+  assert.equal(TFRFeatureSaveDcBonus(save(plain("feat"), actor, { calculation: "", formula: "8 + @prof + @abilities.dex.mod" })), 2);
   assert.equal(TFRFeatureSaveDcBonus(save(actor.items[0], actor, { calculation: "", formula: "8 + @prof + @abilities.wis.mod + 2" })), 0, "the relic's own abilities already contain it");
   assert.equal(TFRFeatureSaveDcBonus(save(plain("feat"), { items: [plain("feat")] }, { calculation: "", formula: "8 + @prof" })), 0, "no relic");
   assert.equal(TFRFeatureSaveDcBonus(save(plain("feat"), null, { calculation: "", formula: "8 + @prof" })), 0, "an unowned item");

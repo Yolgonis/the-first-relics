@@ -36,7 +36,10 @@ export function TFRFeatureSaveDcBonus(activity) {
   if (!item || !dc || !activity.actor) return 0;
   if (dc.calculation || item.type === "spell") return 0;
   if (item.getFlag?.(TFR_MODULE_ID, "relicId")) return 0;
-  if (!String(dc.formula || "").includes("@")) return 0;
+  const formula = String(dc.formula || "");
+  if (!formula.includes("@")) return 0;
+  // "@abilities.wis.dc" and "@attributes.spell.dc" are DCs dnd5e has already added the bonus to.
+  if (/@(abilities\.\w+\.dc|attributes\.spell\.?dc)\b/.test(formula)) return 0;
   if (!Number.isFinite(dc.value)) return 0;
   return TFRActorRelicBonus(activity.actor);
 }

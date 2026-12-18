@@ -400,6 +400,46 @@ async function TFRRunAvatarRiderSmoke(relic, index, folder) {
   }
 }
 
+/**
+ * The Universal Relic Bonus on feature save DCs (31-feature-save-dc.js). A feature with the same DC
+ * written twice, once as a formula and once as an ability, must show the same number with and
+ * without a relic: dnd5e adds the bonus to the ability one, the module to the formula one.
+ */
+async function TFRRunFeatureSaveDcSmoke(relic, index, folder) {
+  const result = outcome => [{ relic: "(all relics)", passive: "Feature save DCs", ...outcome }];
+  try {
+    const actor = await Actor.create({
+      name: "TFR Smoke — feature save DC",
+      type: "character",
+      folder: folder.id,
+      system: { abilities: { wis: { value: 10 + 2 * SMOKE_MOD } } },
+      flags: { [TFR_MODULE_ID]: { smokeTest: true } }
+    }, { renderSheet: false });
+    const save = (id, dc) => ({ _id: id, type: "save", name: id, save: { ability: ["con"], dc } });
+    await actor.createEmbeddedDocuments("Item", [{
+      name: "Smoke feature", type: "feat",
+      system: { activities: {
+        smokeformula0000: save("smokeformula0000", { calculation: "", formula: "8 + @prof + @abilities.wis.mod" }),
+        smokeability0000: save("smokeability0000", { calculation: "wis", formula: "" })
+      } }
+    }], { renderSheet: false });
+    const read = () => { const acts = actor.items.getName("Smoke feature").system.activities; return [acts.get("smokeformula0000").save.dc.value, acts.get("smokeability0000").save.dc.value]; };
+    const [baseFormula, baseAbility] = read();
+    if (baseFormula !== baseAbility) return result(failed(`without a relic the two DCs differ: formula ${baseFormula}, ability ${baseAbility}`));
+    const relicData = TFRBuildItem(relic, "exalted", index, false);
+    relicData.system.equipped = true;
+    relicData.system.attuned = true;
+    await actor.createEmbeddedDocuments("Item", [relicData], { renderSheet: false });
+    const [formula, ability] = read();
+    const expected = baseFormula + SMOKE_BONUS;
+    return result(formula === expected && ability === expected
+      ? passed(`DC ${baseFormula} → ${formula} for both a formula and an ability DC`)
+      : failed(`with a +${SMOKE_BONUS} relic expected DC ${expected} for both; formula ${formula}, ability ${ability}`));
+  } catch (error) {
+    return result(failed(`threw: ${error?.message || error}`));
+  }
+}
+
 function TFRSmokeReportHtml(result) {
   const colour = { passed: "#2e7d32", failed: "#c62828", skipped: "#6d6d6d", manual: "#8d6e00" };
   const line = entry => `<tr><td>${TFREscapeHtml(entry.relic)}</td><td>${TFREscapeHtml(entry.passive)}</td><td style="color:${colour[entry.status]};font-weight:bold">${entry.status}</td><td>${TFREscapeHtml(entry.detail || "")}</td></tr>`;
@@ -453,6 +493,7 @@ export async function TFRRunSmokeTest({ only = null, confirm = true, report = tr
 
     const folder = await Folder.create({ name: SMOKE_FOLDER, type: "Actor" });
     const relics = await TFRLoadRelics();
+    if (relics.length && !only) rows.push(...await TFRRunFeatureSaveDcSmoke(relics[0], 1, folder));
     for (const [index, relic] of relics.entries()) {
       if (only && !only.includes(relic.id)) continue;
       const scenarios = TFR_SMOKE_SCENARIOS[relic.id];
