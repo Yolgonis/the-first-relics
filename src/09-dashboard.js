@@ -111,6 +111,21 @@ function TFRRenderMemories(relic, data) {
   `;
 }
 
+/** The relic's last ten recorded changes, newest first. */
+export function TFRRenderTimeline(data) {
+  const entries = (data.timeline || []).slice(-10).reverse();
+  if (!entries.length) return "";
+  return `
+    <h3>${TFRT("Timeline")}</h3>
+    <ul class="tfr-timeline">
+      ${entries.map(entry => {
+        const date = entry.time ? new Date(entry.time).toLocaleString() : "";
+        return `<li><strong>${date}</strong> — ${TFREscapeHtml(entry.reason || TFRT("No note"))} <em>(${Number(entry.value) || 0})</em></li>`;
+      }).join("")}
+    </ul>
+  `;
+}
+
 function TFRRenderStory(relic, data) {
   return `
     ${TFRRenderDreams(relic, data)}
@@ -199,11 +214,6 @@ export async function TFROpenDashboard(relicId = null, { position = null } = {})
 
   const relicOptions = relics.map(r => `<option value="${r.id}" ${r.id === relic.id ? "selected" : ""}>${r.name}</option>`).join("");
 
-  const timeline = (data.timeline || []).slice(-10).reverse().map(t => {
-    const date = t.time ? new Date(t.time).toLocaleString() : "";
-    return `<li><strong>${date}</strong> — ${t.reason || TFRT("No note")} <em>(${t.value})</em></li>`;
-  }).join("");
-
   const content = `
   <div class="tfr-dashboard tfr-dashboard-resizable tfr-dashboard-tabs" data-active-tab="${TFRSafeCssToken(TFR_DASHBOARD_LAST_TAB)}">
     <div class="form-group tfr-relic-picker">
@@ -285,6 +295,8 @@ export async function TFROpenDashboard(relicId = null, { position = null } = {})
         <label>${TFRT("Timeline Note")}</label>
         <textarea name="note" placeholder="${TFRT("Example: Protected the sacred grove, freed prisoners, solved prophecy...")}"></textarea>
       </div>
+
+      ${TFRRenderTimeline(data)}
     </section>
 
     <section class="tfr-tab-panel" data-panel="secrets">
