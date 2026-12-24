@@ -209,6 +209,12 @@ export async function TFRAdjustRelicAffinity(relicId, delta, reason = "", option
 }
 
 
+/** The players who own an actor carrying the relic. */
+export function TFRRelicBearerPlayers(relic) {
+  const bearers = TFRFindAllRelicItemCopies(relic).map(item => item.parent).filter(parent => parent?.documentName === "Actor");
+  return game.users.filter(user => !user.isGM && bearers.some(actor => actor.testUserPermission(user, "OWNER")));
+}
+
 export function TFRFindAllRelicItemCopies(relic) {
   const items = [];
   if (!relic?.id || !relic?.name) return items;

@@ -8,12 +8,13 @@ import {
   TFRGetRelicState,
   TFRMoodFromAffinity,
   TFRMoodLabel,
+  TFRRelicBearerPlayers,
   TFRSetRelicAffinity,
   TFRSetRelicState,
   TFRSignatureUnlocked,
   TFRStageFromAffinity
 } from "./06-relic-state.js";
-import { TFREscapeHtml, TFREventOptions, TFRGetAffinityEvent } from "./08-affinity-events.js";
+import { TFREscapeHtml, TFREventOptions, TFRGetAffinityEvent, TFRSendDream, TFRUnlockMemory } from "./08-affinity-events.js";
 import { TFRControlPanelHtmlV2, TFRWireControlPanel } from "./20-control-panel.js";
 
 let TFR_DASHBOARD_LAST_TAB = "overview";
@@ -67,8 +68,11 @@ function TFRRenderRequirements(relic, data) {
   if (!reqs.length) return "";
   return `
     <h3>${TFRT("Hidden Requirements")}</h3>
+    <p class="hint">${TFRT("Tick what the bearer has fulfilled, then press Save.")}</p>
     <ul class="tfr-hidden-reqs">
       ${reqs.map(req => {
+        // Affinity itself meets this one, so there is nothing to tick or save.
+        if (req.id === "reach_1000") return `<li><label><input type="checkbox" disabled ${data.value >= 1000 ? "checked" : ""}> ${TFREscapeHtml(req.label)}</label></li>`;
         const checked = data.requirements?.[req.id] ? "checked" : "";
         return `<li><label><input type="checkbox" name="req-${TFREscapeHtml(req.id)}" data-req-id="${TFREscapeHtml(req.id)}" ${checked}> ${TFREscapeHtml(req.label)}</label></li>`;
       }).join("")}
@@ -81,6 +85,7 @@ function TFRRenderDreams(relic, data) {
   if (!dreams.length) return "";
   return `
     <h3>${TFRT("Dreams")}</h3>
+    <p class="hint">${TFRT("Whispered to the players who carry the relic.")}</p>
     <ul class="tfr-dreams">
       ${dreams.map(d => {
         const sent = data.dreamsSent?.[d.id];
@@ -96,6 +101,7 @@ function TFRRenderMemories(relic, data) {
   if (!memories.length) return "";
   return `
     <h3>${TFRT("Memories")}</h3>
+    <p class="hint">${TFRT("Posted to chat for everyone.")}</p>
     <ul class="tfr-memories">
       ${memories.map(m => {
         const unlocked = !!data.memoriesUnlocked?.[m.id];
@@ -105,7 +111,44 @@ function TFRRenderMemories(relic, data) {
   `;
 }
 
+function TFRRenderStory(relic, data) {
+  return `
+    ${TFRRenderDreams(relic, data)}
+    ${TFRRenderMemories(relic, data)}
+  `;
+}
 
+/** The Secrets tab: hidden requirements to tick, dreams to send and memories to unlock. */
+export function TFRRenderDashboardSecrets(relic, data) {
+  return `
+    ${TFRRenderRequirements(relic, data)}
+    <div class="tfr-story">${TFRRenderStory(relic, data)}</div>
+  `;
+}
+
+/** Sends a dream or unlocks a memory at once; only the two lists are redrawn, so unsaved ticks survive. */
+async function TFRHandleStoryClick(event, relic) {
+  const button = event.target.closest?.("[data-dream-id], [data-memory-id]");
+  if (!button || button.disabled) return;
+  const story = event.currentTarget;
+  button.disabled = true;
+  try {
+    if (button.dataset.dreamId) {
+      const players = TFRRelicBearerPlayers(relic);
+      if (!players.length) {
+        ui.notifications.warn(TFRT("No player carries {relicName}, so the dream was not sent.", { relicName: relic.name }));
+        return;
+      }
+      const gms = game.users.filter(user => user.isGM);
+      await TFRSendDream(relic.id, button.dataset.dreamId, "", { recipients: [...players, ...gms].map(user => user.id) });
+    } else {
+      await TFRUnlockMemory(relic.id, button.dataset.memoryId);
+    }
+    story.innerHTML = TFRRenderStory(relic, await TFRGetRelicState(relic.id));
+  } finally {
+    button.disabled = false;
+  }
+}
 
 function TFRActivateDashboardTab(html, tab = "overview") {
   const root = TFRSheetHtmlElement(html);
@@ -174,6 +217,7 @@ export async function TFROpenDashboard(relicId = null, { position = null } = {})
     <nav class="tfr-tabs-nav">
       <button type="button" class="tfr-tab-button active" data-tab="overview">${TFRT("Overview")}</button>
       <button type="button" class="tfr-tab-button" data-tab="affinity">${TFRT("Affinity")}</button>
+      <button type="button" class="tfr-tab-button" data-tab="secrets">${TFRT("Secrets")}</button>
       <button type="button" class="tfr-tab-button" data-tab="control">${TFRT("Control Panel")}</button>
       <button type="button" class="tfr-tab-button" data-tab="debug">${TFRT("Debug")}</button>
     </nav>
@@ -241,6 +285,10 @@ export async function TFROpenDashboard(relicId = null, { position = null } = {})
         <label>${TFRT("Timeline Note")}</label>
         <textarea name="note" placeholder="${TFRT("Example: Protected the sacred grove, freed prisoners, solved prophecy...")}"></textarea>
       </div>
+    </section>
+
+    <section class="tfr-tab-panel" data-panel="secrets">
+      ${TFRRenderDashboardSecrets(relic, data)}
     </section>
 
     <section class="tfr-tab-panel" data-panel="control">
@@ -333,6 +381,7 @@ await FirstRelics.dev.syncAllInventoryStages()</pre>
   TFRActivateDashboardTab(root, TFR_DASHBOARD_LAST_TAB);
   root.querySelector('.tfr-tab-panel[data-panel="control"] > p:first-child')?.remove();
   TFRWireControlPanel(root);
+  root.querySelector(".tfr-story")?.addEventListener("click", ev => TFRHandleStoryClick(ev, relic));
 
   root.querySelectorAll("[data-delta]").forEach(button => button.addEventListener("click", ev => {
     const input = field(root, "affinity");

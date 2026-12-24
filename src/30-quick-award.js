@@ -3,7 +3,7 @@ import { TFRLoadRelics, TFRNotifyInfo, TFRNotifyWarn, TFRT, TFR_MODULE_ID } from
 import { TFRSealTrueNameText } from "./01-stages-and-text.js";
 import {
   TFRAdjustRelicAffinity,
-  TFRFindAllRelicItemCopies,
+  TFRRelicBearerPlayers,
   TFRGetWorldState,
   TFRListProgressBackups,
   TFRRestoreProgressBackup
@@ -122,8 +122,7 @@ export async function TFRSpeakRelicLine(relic, delta, { force = false } = {}) {
   const state = TFRGetWorldState()[relic.id] || {};
   const line = TFRPickVoiceLine(relic, delta, (state.timeline || []).length, !!state.signatureUnlocked);
   if (!line) return "";
-  const bearers = TFRFindAllRelicItemCopies(relic).map(item => item.parent).filter(parent => parent?.documentName === "Actor");
-  const players = game.users.filter(user => !user.isGM && bearers.some(actor => actor.testUserPermission(user, "OWNER")));
+  const players = TFRRelicBearerPlayers(relic);
   if (!players.length) return "";
   TFR_LAST_VOICE.set(relic.id, now);
   await ChatMessage.create({

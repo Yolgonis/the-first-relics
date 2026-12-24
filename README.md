@@ -72,7 +72,7 @@ Tavi, a Fighter, carries the Aegis of the Dawn at 255 Affinity.
 
 **Form changes are confirmed.** Whenever an Affinity change would move a relic to another form, up or down, the GM sees what will change and can decline.
 
-**The Final Form has two keys.** A relic at 1000 Affinity stays Exalted until every hidden requirement on its dashboard page is ticked. Completing the last one unlocks the Final Form: +5, fifteen charges, the Signature ability and the true name.
+**The Final Form has two keys.** A relic at 1000 Affinity stays Exalted until every hidden requirement on the dashboard's **Secrets** tab is ticked. Completing the last one unlocks the Final Form: +5, fifteen charges, the Signature ability and the true name.
 
 **A relic can refuse its bearer.** Tick **Relic Refuses Attunement** on the dashboard and the relic drops its attunement, suppresses its bonuses and locks its abilities until you untick it.
 

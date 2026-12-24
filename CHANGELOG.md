@@ -10,6 +10,7 @@
   - **Vestments of the First Saint:** "Heal 1000 HP total" is now "Give your healing to another when you need it yourself".
   - **Blood of the First Dragon:** "Defeat an ancient dragon", "Return from 0 HP three times" and "Stop a major threat alone" are now "Hold to your own will before a being far more powerful than you", "Face the same threat again after a crushing defeat" and "Play a decisive part in stopping a major threat".
 - The requirement ids are unchanged, so macros keep working and a requirement you had already ticked stays ticked.
+- Fixed: the Affinity Dashboard never showed the hidden requirements, dreams and memories, so a requirement could only be ticked from a macro and the Final Form was out of reach without one. They are now on a new **Secrets** tab. Dreams sent from there are whispered to the players who carry the relic; memories are posted to chat for everyone.
 
 ## v1.0.4
 

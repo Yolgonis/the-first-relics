@@ -93,7 +93,7 @@ export async function TFRUnlockMemory(relicId, memoryId, note = "") {
   return data;
 }
 
-export async function TFRSendDream(relicId, dreamId, whisperToActorName = "") {
+export async function TFRSendDream(relicId, dreamId, whisperToActorName = "", { recipients = null } = {}) {
   if (!game.user.isGM) return ui.notifications.warn(TFRT("The First Relics: GM only."));
   const relic = await TFRGetRelicById(relicId);
   if (!relic) return ui.notifications.warn(TFRT("Relic not found: {relicId}", { relicId: relicId }));
@@ -113,7 +113,7 @@ export async function TFRSendDream(relicId, dreamId, whisperToActorName = "") {
 
   ChatMessage.create({
     content,
-    whisper: user ? [user.id] : undefined
+    whisper: recipients ?? (user ? [user.id] : undefined)
   });
 
   return data;
