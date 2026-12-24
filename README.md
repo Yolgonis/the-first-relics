@@ -1,4 +1,4 @@
-# The First Relics v1.0.4
+# The First Relics v1.0.5
 
 Twelve sentient legendary relics for Foundry VTT and the dnd5e system, one for each class. A relic watches what its bearer does, grows from a dull heirloom into a Final Form over a campaign, and tells the bearer what it thinks along the way.
 
@@ -163,7 +163,7 @@ Audits, one-off migrations and maintenance helpers live under `FirstRelics.dev`.
 
 ## Version
 
-Current public version: `1.0.4`.
+Current public version: `1.0.5`.
 
 See `CHANGELOG.md` for the full history.
 

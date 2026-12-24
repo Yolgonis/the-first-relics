@@ -1714,7 +1714,7 @@
       },
       {
         "id": "win_a_boss_battle_below_10_hp",
-        "label": "Win a boss battle below 10 HP.",
+        "label": "Stand your ground for others when you could have escaped.",
         "requiredFor": "signature",
         "completed": false,
         "secret": true
@@ -1728,7 +1728,7 @@
       },
       {
         "id": "refuse_to_abandon_a_battlefield",
-        "label": "Refuse to abandon a battlefield.",
+        "label": "Take a danger upon yourself in an ally's place.",
         "requiredFor": "signature",
         "completed": false,
         "secret": true
@@ -2410,7 +2410,7 @@
       },
       {
         "id": "take_no_damage_in_three_combats",
-        "label": "Take no damage in three combats.",
+        "label": "Keep control of yourself when you have every reason to be angry.",
         "requiredFor": "signature",
         "completed": false,
         "secret": true
@@ -2765,7 +2765,7 @@
       },
       {
         "id": "remain_unseen_across_three_combats",
-        "label": "Remain unseen across three combats.",
+        "label": "Change the outcome of a critical moment without anyone noticing.",
         "requiredFor": "signature",
         "completed": false,
         "secret": true
@@ -3120,7 +3120,7 @@
       },
       {
         "id": "heal_100_people",
-        "label": "Heal 100 people.",
+        "label": "Help a community recover from sickness or disaster.",
         "requiredFor": "signature",
         "completed": false,
         "secret": true
@@ -3454,7 +3454,7 @@
       },
       {
         "id": "heal_1000_hp_total",
-        "label": "Heal 1000 HP total.",
+        "label": "Give your healing to another when you need it yourself.",
         "requiredFor": "signature",
         "completed": false,
         "secret": true
@@ -3795,21 +3795,21 @@
       },
       {
         "id": "defeat_an_ancient_dragon",
-        "label": "Defeat an ancient dragon.",
+        "label": "Hold to your own will before a being far more powerful than you.",
         "requiredFor": "signature",
         "completed": false,
         "secret": true
       },
       {
         "id": "return_from_0_hp_three_times",
-        "label": "Return from 0 HP three times.",
+        "label": "Face the same threat again after a crushing defeat.",
         "requiredFor": "signature",
         "completed": false,
         "secret": true
       },
       {
         "id": "stop_a_major_threat_alone",
-        "label": "Stop a major threat alone.",
+        "label": "Play a decisive part in stopping a major threat.",
         "requiredFor": "signature",
         "completed": false,
         "secret": true

@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.0.5
+
+- Nine hidden requirements no longer ask for a particular monster, a tally or a lucky fight. They now look at a choice the bearer makes, so they can come up in ordinary play:
+  - **Aegis of the Dawn:** "Win a boss battle below 10 HP" and "Refuse to abandon a battlefield" are now "Stand your ground for others when you could have escaped" and "Take a danger upon yourself in an ally's place".
+  - **Bands of the Inner Dragon:** "Take no damage in three combats" is now "Keep control of yourself when you have every reason to be angry".
+  - **Cloak of the Umbral Veil:** "Remain unseen across three combats" is now "Change the outcome of a critical moment without anyone noticing".
+  - **Heart of Yggdrasil:** "Heal 100 people" is now "Help a community recover from sickness or disaster".
+  - **Vestments of the First Saint:** "Heal 1000 HP total" is now "Give your healing to another when you need it yourself".
+  - **Blood of the First Dragon:** "Defeat an ancient dragon", "Return from 0 HP three times" and "Stop a major threat alone" are now "Hold to your own will before a being far more powerful than you", "Face the same threat again after a crushing defeat" and "Play a decisive part in stopping a major threat".
+- The requirement ids are unchanged, so macros keep working and a requirement you had already ticked stays ticked.
+
 ## v1.0.4
 
 - The Universal Relic Bonus now also raises the save DCs of the bearer's own features. dnd5e already applied it to spells and to features whose DC is set to an ability, but not to features whose DC is written as a formula: the 2024 Monk's Elemental Strikes, Grapple and Shove on Unarmed Strike, and other class features like them stayed at their base DC. A relic's own abilities and fixed DCs such as a magic item's are unchanged. The line is added to a relic item's description the next time the item changes form.
