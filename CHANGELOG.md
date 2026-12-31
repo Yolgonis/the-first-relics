@@ -3,6 +3,7 @@
 ## v1.0.6
 
 - Fixed: **The World Shall Kneel** (Crown of the Conqueror) did not stop Reactions. It set a Midi-QOL flag that Midi-QOL does not read; the effect now carries dnd5e's No Reactions icon, which Midi-QOL recognizes. A Crown that already has its Final Form keeps the old effect until you use **Rebuild Existing Relics** in the Control Panel.
+- For add-on authors: a `runtime` entry can set `expiry: "turnEnd"`, so a one-round condition lasts until the end of the bearer's next turn, and `conditionImg`, the icon of the applied effect.
 
 ## v1.0.5
 

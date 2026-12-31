@@ -324,7 +324,9 @@ function TFRNativeEffectItemContext(relic, stage = "dormant", item = null) {
 function TFRNativeEffectDuration(spec = {}, fallbackRounds = 10, fallbackSeconds = 60) {
   return {
     rounds: Number(spec.rounds ?? fallbackRounds) || 0,
-    seconds: Number(spec.seconds ?? fallbackSeconds) || 0
+    seconds: Number(spec.seconds ?? fallbackSeconds) || 0,
+    // Foundry ends a one-round effect at the start of the source's next turn unless told otherwise.
+    ...(spec.expiry && { expiry: spec.expiry })
   };
 }
 

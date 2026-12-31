@@ -216,11 +216,14 @@ test("The World Shall Kneel blocks Reactions: both ways of applying it use the i
   assert.equal(native.img, icon);
   assert.ok(native.statuses.includes("frightened") && native.statuses.includes("prone"));
 
+  // `expiry` reaches the effect on both paths, and is left out when a relic does not set it.
+  assert.ok(!("expiry" in native.duration));
   const created = [];
   const target = { documentName: "Actor", name: "Target", items: [], effects: [], createEmbeddedDocuments: async (type, data) => { created.push(...data); return data; } };
-  await TFRApplyConditionSpecToRefs({ id: "bearer", name: "Bearer" }, crown, null, TFRGetAbilityDefinition(crown, "signature"), TFRRelicAbilityRuntimeSpec(crown.id, "signature"), [{ actor: target }]);
+  await TFRApplyConditionSpecToRefs({ id: "bearer", name: "Bearer" }, crown, null, TFRGetAbilityDefinition(crown, "signature"), { ...TFRRelicAbilityRuntimeSpec(crown.id, "signature"), expiry: "turnEnd" }, [{ actor: target }]);
   const [kneeling, prone] = created;
   assert.deepEqual([kneeling.statuses, kneeling.img], [["frightened"], icon]);
+  assert.equal(kneeling.duration.expiry, "turnEnd");
   assert.deepEqual(prone.statuses, ["prone"]);
   assert.notEqual(prone.img, icon, "only the effect that blocks Reactions carries the icon");
 });

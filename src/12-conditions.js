@@ -123,12 +123,13 @@ export async function TFRApplyRestrainedCondition(sourceActor, targetActorOrToke
 }
 
 
-function TFRTimedDurationData(rounds = 10, seconds = 60) {
+function TFRTimedDurationData(rounds = 10, seconds = 60, expiry = null) {
   const combat = game.combat || null;
   const duration = {
     rounds: Number(rounds || 0),
     seconds: Number(seconds || 0),
-    startTime: game.time?.worldTime ?? 0
+    startTime: game.time?.worldTime ?? 0,
+    ...(expiry && { expiry })
   };
   if (combat) {
     duration.combat = combat.id;
@@ -200,7 +201,7 @@ function TFRStatusEffectData(statusId, name, sourceActor = null, item = null, ro
     disabled: false,
     transfer: false,
     changes: changes || [],
-    duration: TFRTimedDurationData(rounds, seconds),
+    duration: TFRTimedDurationData(rounds, seconds, options?.expiry),
     flags: {
       dae: { transfer: false, stackable: "noneName", specialDuration: options?.expireOnTurnEnd ? ["turnEndSource"] : [] },
       [TFR_MODULE_ID]: {
@@ -436,7 +437,7 @@ export async function TFRApplyConditionSpecToRefs(sourceActor, relic, item, def,
   const changes = foundry.utils.deepClone(spec.extraTargetChanges || []);
   for (const ref of refs || []) {
     if (!ref?.actor) continue;
-    await TFRApplyStatusCondition(sourceActor, ref.token || ref.actor, item, spec.condition, spec.targetName || `${def?.name || "Relic Save"} — ${relic?.name || "Relic"}`, spec.rounds || 10, spec.seconds || 60, changes, { expireOnTurnEnd: !!spec.expireOnTurnEnd, img: spec.conditionImg });
+    await TFRApplyStatusCondition(sourceActor, ref.token || ref.actor, item, spec.condition, spec.targetName || `${def?.name || "Relic Save"} — ${relic?.name || "Relic"}`, spec.rounds || 10, spec.seconds || 60, changes, { expireOnTurnEnd: !!spec.expireOnTurnEnd, img: spec.conditionImg, expiry: spec.expiry });
     if (spec.alsoProne) await TFRApplyStatusCondition(sourceActor, ref.token || ref.actor, item, "prone", "Prone — The World Shall Kneel", spec.rounds || 10, spec.seconds || 60, [], { expireOnTurnEnd: !!spec.expireOnTurnEnd });
     applied.push(ref.actor.name);
   }
