@@ -384,7 +384,7 @@ function TFRNativeStatusActivityEffectData(relic, slot, spec = {}, stage = "dorm
   const data = {
     _id: TFRNativeActivityEffectId(slot, kind),
     name: label,
-    img: TFRGetConditionIcon(status || "restrained"),
+    img: spec.conditionImg || TFRGetConditionIcon(status || "restrained"),
     origin: itemContext?.uuid || null,
     disabled: false,
     transfer: false,

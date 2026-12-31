@@ -303,7 +303,7 @@ async function TFRApplyRelicAbilityRuntime(actor, relicId, slot, options = {}) {
       ui.notifications.warn(TFRT("{value}: target one creature first for the condition helper.", { value: def?.name || "Relic ability" }));
     } else {
       const changes = foundry.utils.deepClone(spec.extraTargetChanges || []);
-      await TFRApplyStatusCondition(actor, targetToken || targetActor, item, spec.condition, spec.targetName || `${def?.name} — ${relic.name}`, spec.rounds || 10, spec.seconds || 60, changes, { expireOnTurnEnd: !!spec.expireOnTurnEnd });
+      await TFRApplyStatusCondition(actor, targetToken || targetActor, item, spec.condition, spec.targetName || `${def?.name} — ${relic.name}`, spec.rounds || 10, spec.seconds || 60, changes, { expireOnTurnEnd: !!spec.expireOnTurnEnd, img: spec.conditionImg });
       if (spec.alsoProne) await TFRApplyStatusCondition(actor, targetToken || targetActor, item, "prone", "Prone — The World Shall Kneel", spec.rounds || 10, spec.seconds || 60, [], { expireOnTurnEnd: !!spec.expireOnTurnEnd });
       applied = true;
     }

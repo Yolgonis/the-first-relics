@@ -42,6 +42,7 @@ export default {
     active3: { itemUses: { identifier: "channel-divinity-paladin", amount: 1 } },
     active4: { note: "March of Kings is manual: each chosen ally within 30 ft who can hear you can use its reaction to move up to half its speed or make one weapon attack." },
     avatar: { selfEffect: true, note: "While King Eternal lasts, the radius of your Aura of Protection increases by 10 feet." },
-    signature: { condition: "frightened", targetName: "Kneeling — The World Shall Kneel", rounds: 10, seconds: 60, extraTargetChanges: [{ key: "system.attributes.movement.speeds.walk", mode: mode("OVERRIDE"), value: "0", priority: 20 }, { key: "system.attributes.movement.speeds.fly", mode: mode("OVERRIDE"), value: "0", priority: 20 }, { key: "system.attributes.movement.speeds.climb", mode: mode("OVERRIDE"), value: "0", priority: 20 }, { key: "flags.midi-qol.noReactions", mode: mode("OVERRIDE"), value: "1", priority: 20 }], alsoProne: true }
+    // Midi-QOL blocks Reactions for a creature that has an effect with this dnd5e icon.
+    signature: { condition: "frightened", conditionImg: "systems/dnd5e/icons/svg/statuses/no-reactions.svg", targetName: "Kneeling — The World Shall Kneel", rounds: 10, seconds: 60, extraTargetChanges: [{ key: "system.attributes.movement.speeds.walk", mode: mode("OVERRIDE"), value: "0", priority: 20 }, { key: "system.attributes.movement.speeds.fly", mode: mode("OVERRIDE"), value: "0", priority: 20 }, { key: "system.attributes.movement.speeds.climb", mode: mode("OVERRIDE"), value: "0", priority: 20 }], alsoProne: true }
   })
 };

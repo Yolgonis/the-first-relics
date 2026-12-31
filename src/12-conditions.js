@@ -195,7 +195,7 @@ function TFRStatusEffectData(statusId, name, sourceActor = null, item = null, ro
   const hasNativeStatus = !!(CONFIG.statusEffects || []).find(s => String(s.id || s._id || "").toLowerCase() === status);
   const data = {
     name: name || (status ? status[0].toUpperCase() + status.slice(1) : "Relic Condition"),
-    img: TFRGetConditionIcon(status || "restrained"),
+    img: options?.img || TFRGetConditionIcon(status || "restrained"),
     origin: item?.uuid || null,
     disabled: false,
     transfer: false,
@@ -436,7 +436,7 @@ export async function TFRApplyConditionSpecToRefs(sourceActor, relic, item, def,
   const changes = foundry.utils.deepClone(spec.extraTargetChanges || []);
   for (const ref of refs || []) {
     if (!ref?.actor) continue;
-    await TFRApplyStatusCondition(sourceActor, ref.token || ref.actor, item, spec.condition, spec.targetName || `${def?.name || "Relic Save"} — ${relic?.name || "Relic"}`, spec.rounds || 10, spec.seconds || 60, changes, { expireOnTurnEnd: !!spec.expireOnTurnEnd });
+    await TFRApplyStatusCondition(sourceActor, ref.token || ref.actor, item, spec.condition, spec.targetName || `${def?.name || "Relic Save"} — ${relic?.name || "Relic"}`, spec.rounds || 10, spec.seconds || 60, changes, { expireOnTurnEnd: !!spec.expireOnTurnEnd, img: spec.conditionImg });
     if (spec.alsoProne) await TFRApplyStatusCondition(sourceActor, ref.token || ref.actor, item, "prone", "Prone — The World Shall Kneel", spec.rounds || 10, spec.seconds || 60, [], { expireOnTurnEnd: !!spec.expireOnTurnEnd });
     applied.push(ref.actor.name);
   }

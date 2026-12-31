@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.6
+
+- Fixed: **The World Shall Kneel** (Crown of the Conqueror) did not stop Reactions. It set a Midi-QOL flag that Midi-QOL does not read; the effect now carries dnd5e's No Reactions icon, which Midi-QOL recognizes. A Crown that already has its Final Form keeps the old effect until you use **Rebuild Existing Relics** in the Control Panel.
+
 ## v1.0.5
 
 - Nine hidden requirements no longer ask for a particular monster, a tally or a lucky fight. They now look at a choice the bearer makes, so they can come up in ordinary play:

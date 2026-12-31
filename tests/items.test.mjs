@@ -15,6 +15,8 @@ import {
   TFRRelicItemStage,
   TFRUnlockedActivitySlots
 } from "../src/04-items.js";
+import { TFRApplyConditionSpecToRefs } from "../src/12-conditions.js";
+import { TFRRelicAbilityRuntimeSpec } from "../src/14-ability-runtime.js";
 
 // [stage, signature unlocked]; the last one is the Final Form.
 const FORMS = [["dormant", false], ["awakened", false], ["exalted", false], ["exalted", true]];
@@ -205,4 +207,20 @@ test("hover is an OVERRIDE change, and older CUSTOM ones are migrated", async ()
     [{ key, type: "override", value: "true", priority: 20 }, { key: "system.attributes.movement.speeds.fly", type: "upgrade", value: "30" }]);
   assert.deepEqual(TFRFixBooleanChanges([{ key, mode: 0, value: "true" }]), [{ key, mode: 5, value: "true" }]);
   assert.equal(TFRFixBooleanChanges([{ key, type: "override", value: "true" }]), null);
+});
+
+test("The World Shall Kneel blocks Reactions: both ways of applying it use the icon Midi-QOL looks for", async () => {
+  const icon = "systems/dnd5e/icons/svg/statuses/no-reactions.svg";
+  const crown = relics.find(relic => relic.id === "crown_conqueror");
+  const native = TFRBuildNativeActivityEffects(crown, "exalted", true).find(effect => effect.flags[TFR_MODULE_ID]?.slot === "signature");
+  assert.equal(native.img, icon);
+  assert.ok(native.statuses.includes("frightened") && native.statuses.includes("prone"));
+
+  const created = [];
+  const target = { documentName: "Actor", name: "Target", items: [], effects: [], createEmbeddedDocuments: async (type, data) => { created.push(...data); return data; } };
+  await TFRApplyConditionSpecToRefs({ id: "bearer", name: "Bearer" }, crown, null, TFRGetAbilityDefinition(crown, "signature"), TFRRelicAbilityRuntimeSpec(crown.id, "signature"), [{ actor: target }]);
+  const [kneeling, prone] = created;
+  assert.deepEqual([kneeling.statuses, kneeling.img], [["frightened"], icon]);
+  assert.deepEqual(prone.statuses, ["prone"]);
+  assert.notEqual(prone.img, icon, "only the effect that blocks Reactions carries the icon");
 });
