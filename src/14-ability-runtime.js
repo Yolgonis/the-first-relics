@@ -288,9 +288,9 @@ async function TFRApplyRelicAbilityRuntime(actor, relicId, slot, options = {}) {
 
   if (spec.teleport) { const token = TFRTokenFromChatMessage(options.message, actor) || TFRTokenForActor(actor) || TFRSelectedToken(); await TFRExecuteRelicTeleport({ token, actor, relicId, slot, consumeCharges: options.spendCharges === true }); applied = true; }
   if (spec.removeSelf?.length) { await TFRRemoveActorConditions(actor, spec.removeSelf); applied = true; }
-  if (spec.selfEffect && effect) { if (spec.rounds || spec.seconds) effect.duration = { ...(effect.duration || {}), rounds: spec.rounds, seconds: spec.seconds }; await TFRApplyOrRefreshEffect(actor, effect); applied = true; }
+  if (spec.selfEffect && effect) { if (spec.rounds || spec.seconds) effect.duration = { ...(effect.duration || {}), rounds: spec.rounds, seconds: spec.seconds, ...(spec.expiry && { expiry: spec.expiry }) }; await TFRApplyOrRefreshEffect(actor, effect); applied = true; }
   if (spec.conditionSelf) { await TFRApplyStatusCondition(actor, actor, item, spec.conditionSelf, spec.selfName || `${def?.name} — ${relic.name}`, spec.rounds || 10, spec.seconds || 60, [], { expireOnTurnEnd: !!spec.expireOnTurnEnd }); applied = true; }
-  if (spec.targetEffect) { if (!targetActor) ui.notifications.warn(TFRT("{value}: target one creature first for the helper effect.", { value: def?.name || "Relic ability" })); else if (effect) { if (spec.rounds || spec.seconds) effect.duration = { ...(effect.duration || {}), rounds: spec.rounds, seconds: spec.seconds }; await TFRApplyOrRefreshEffect(targetActor, effect); applied = true; } }
+  if (spec.targetEffect) { if (!targetActor) ui.notifications.warn(TFRT("{value}: target one creature first for the helper effect.", { value: def?.name || "Relic ability" })); else if (effect) { if (spec.rounds || spec.seconds) effect.duration = { ...(effect.duration || {}), rounds: spec.rounds, seconds: spec.seconds, ...(spec.expiry && { expiry: spec.expiry }) }; await TFRApplyOrRefreshEffect(targetActor, effect); applied = true; } }
   let saveQueued = false;
   let saveQueueResult = null;
   if (spec.condition) {

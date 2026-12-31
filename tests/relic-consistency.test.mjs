@@ -139,19 +139,21 @@ test("avatar damage riders are well formed and the text agrees with them", () =>
   });
 });
 
-test("a condition that lasts until the end of the bearer's next turn is set to end there", () => {
+test("an effect that lasts until the bearer's next turn is one round long and ends where the text says", () => {
   const checked = [];
   each((relic, definition) => {
     const runtime = definition.runtime({ mode: name => name });
     relic.features.actives.forEach((text, index) => {
       const spec = runtime[`active${index + 1}`];
-      if (!spec?.condition || spec.rounds !== 1) return;
       const where = plain(text).match(/until the (start|end) of your next turn/)?.[1];
-      assert.equal(spec.expiry, where === "end" ? "turnEnd" : undefined, `${relic.id} active${index + 1}`);
-      if (where) checked.push(`${relic.id} active${index + 1}`);
+      // An effect that only sets the module's own flags is a reminder icon; its length changes nothing.
+      const changesActor = (definition.abilityEffects(context)[`active${index + 1}`] || []).some(change => change.key.startsWith("system."));
+      if (!where || !(spec?.condition || ((spec?.targetEffect || spec?.selfEffect) && changesActor))) return;
+      assert.deepEqual([spec.rounds, spec.expiry], [1, where === "end" ? "turnEnd" : undefined], `${relic.id} active${index + 1}`);
+      checked.push(`${relic.id} active${index + 1}`);
     });
   });
-  assert.deepEqual(checked, ["cloak_feywilds active4", "chains_patron active3", "crown_conqueror active2"]);
+  assert.deepEqual(checked, ["cloak_feywilds active4", "mantle_first_seer active1", "chains_patron active3", "crown_conqueror active2", "bands_inner_dragon active3", "vestments_first_saint active1"]);
 });
 
 test("docs/AUTOMATION.md matches the definitions", () => {

@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.0.7
+
+- Fixed: **Blessing** (Vestments of the First Saint) says "until the end of your next turn", but its bonus lasted a full minute. It now lasts as written. Vestments already in a world keep the old effect until their form changes, or until you use **Rebuild Existing Relics** in the Control Panel.
+
 ## v1.0.6
 
 - Fixed: **The World Shall Kneel** (Crown of the Conqueror) did not stop Reactions. It set a Midi-QOL flag that Midi-QOL does not read; the effect now carries dnd5e's No Reactions icon, which Midi-QOL recognizes.

@@ -41,7 +41,7 @@ export default {
   }),
   /** What the module does when an ability is used, by slot (helper effects, conditions, reminders). `mode` gives an Active Effect mode by name. */
   runtime: ({ mode }) => ({
-    active1: { targetEffect: true },
+    active1: { targetEffect: true, rounds: 1, seconds: 6, expiry: "turnEnd" },
     active2: { removeTarget: ["poisoned", "diseased", "frightened", "charmed"], note: "Cleansing Light helper removed common conditions from the selected target." },
     active3: { note: "Steadfast Prayer is manual: the failed concentration saving throw succeeds instead." },
     avatar: { selfEffect: true, note: "While Saint Incarnate lasts, allies near you regain hit points equal to the relic bonus at the start of their turns." },
