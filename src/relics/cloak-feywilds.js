@@ -43,7 +43,7 @@ export default {
     active1: { teleport: true },
     active2: { targetEffect: true, note: "Marked prey helper applied. You can move Hunter's Mark to this target without an action." },
     active3: { note: "Glamour Veil is manual: the triggering attack has disadvantage; if it misses, make one weapon attack against the attacker without an action." },
-    active4: { condition: "restrained", targetName: "Restrained — Briar Snare", rounds: 1, seconds: 6 },
+    active4: { condition: "restrained", targetName: "Restrained — Briar Snare", rounds: 1, seconds: 6, expiry: "turnEnd" },
     avatar: { selfEffect: true, note: "You can keep Hunter's Mark on two creatures; your Primal Companion gains a 40 ft flying speed and adds the relic bonus to its attack rolls." },
     signature: { selfEffect: true, note: "Blessing of Sylvara: make one extra attack when you take the Attack action; you know the marked creature's location within 1 mile; when it drops to 0 HP, move the mark and use Fey Step without spending charges." }
   })

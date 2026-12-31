@@ -38,7 +38,7 @@ export default {
   }),
   /** What the module does when an ability is used, by slot (helper effects, conditions, reminders). `mode` gives an Active Effect mode by name. */
   runtime: ({ mode }) => ({
-    active2: { condition: "charmed", targetName: "Compelled — Royal Decree", rounds: 1, seconds: 6 },
+    active2: { condition: "charmed", targetName: "Compelled — Royal Decree", rounds: 1, seconds: 6, expiry: "turnEnd" },
     active3: { itemUses: { identifier: "channel-divinity-paladin", amount: 1 } },
     active4: { note: "March of Kings is manual: each chosen ally within 30 ft who can hear you can use its reaction to move up to half its speed or make one weapon attack." },
     avatar: { selfEffect: true, note: "While King Eternal lasts, the radius of your Aura of Protection increases by 10 feet." },

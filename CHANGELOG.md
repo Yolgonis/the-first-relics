@@ -2,7 +2,9 @@
 
 ## v1.0.6
 
-- Fixed: **The World Shall Kneel** (Crown of the Conqueror) did not stop Reactions. It set a Midi-QOL flag that Midi-QOL does not read; the effect now carries dnd5e's No Reactions icon, which Midi-QOL recognizes. A Crown that already has its Final Form keeps the old effect until you use **Rebuild Existing Relics** in the Control Panel.
+- Fixed: **The World Shall Kneel** (Crown of the Conqueror) did not stop Reactions. It set a Midi-QOL flag that Midi-QOL does not read; the effect now carries dnd5e's No Reactions icon, which Midi-QOL recognizes.
+- Fixed: **Chain of Binding** (Chains of the Patron), **Briar Snare** (Cloak of Fey Paths) and **Royal Decree** (Crown of the Conqueror) say "until the end of your next turn", but their conditions ended at its start. They now last as written.
+- Relic items already in a world keep their old effects until their form changes, or until you use **Rebuild Existing Relics** in the Control Panel.
 - For add-on authors: a `runtime` entry can set `expiry: "turnEnd"`, so a one-round condition lasts until the end of the bearer's next turn, and `conditionImg`, the icon of the applied effect.
 
 ## v1.0.5

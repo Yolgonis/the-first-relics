@@ -139,6 +139,21 @@ test("avatar damage riders are well formed and the text agrees with them", () =>
   });
 });
 
+test("a condition that lasts until the end of the bearer's next turn is set to end there", () => {
+  const checked = [];
+  each((relic, definition) => {
+    const runtime = definition.runtime({ mode: name => name });
+    relic.features.actives.forEach((text, index) => {
+      const spec = runtime[`active${index + 1}`];
+      if (!spec?.condition || spec.rounds !== 1) return;
+      const where = plain(text).match(/until the (start|end) of your next turn/)?.[1];
+      assert.equal(spec.expiry, where === "end" ? "turnEnd" : undefined, `${relic.id} active${index + 1}`);
+      if (where) checked.push(`${relic.id} active${index + 1}`);
+    });
+  });
+  assert.deepEqual(checked, ["cloak_feywilds active4", "chains_patron active3", "crown_conqueror active2"]);
+});
+
 test("docs/AUTOMATION.md matches the definitions", () => {
   const current = fs.readFileSync(new URL("../docs/AUTOMATION.md", import.meta.url), "utf8");
   assert.equal(current, renderAutomationMatrix(), "run node tools/automation-matrix.mjs");

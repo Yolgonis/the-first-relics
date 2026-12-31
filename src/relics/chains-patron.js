@@ -43,7 +43,7 @@ export default {
   /** What the module does when an ability is used, by slot (helper effects, conditions, reminders). `mode` gives an Active Effect mode by name. */
   runtime: ({ mode }) => ({
     active1: { note: "Unbroken Pact is manual: you keep concentration on the warlock spell instead of losing it." },
-    active3: { condition: "restrained", targetName: "Restrained — Chain of Binding", rounds: 1, seconds: 6 },
+    active3: { condition: "restrained", targetName: "Restrained — Chain of Binding", rounds: 1, seconds: 6, expiry: "turnEnd" },
     active4: { rerollSave: { abilities: ["str", "dex", "con", "int", "wis", "cha"] }, note: "Take necrotic damage equal to your warlock level first." },
     avatar: { selfEffect: true },
     signature: { condition: "restrained", targetName: "Restrained — Price of Eternity", extraTargetChanges: [{ key: "flags.the-first-relics.teleportBlocked", mode: mode("OVERRIDE"), value: "true", priority: 20 }, { key: "flags.the-first-relics.invisibilityBlocked", mode: mode("OVERRIDE"), value: "true", priority: 20 }], rounds: 10, seconds: 60 }

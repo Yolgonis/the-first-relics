@@ -69,6 +69,7 @@ function TFRRestrainedEffectData(sourceActor, item = null) {
     duration: {
       rounds: 1,
       seconds: 6,
+      expiry: "turnEnd",
       startRound: combat?.round,
       startTurn: combat?.turn
     },
