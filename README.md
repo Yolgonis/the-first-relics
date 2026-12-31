@@ -4,7 +4,7 @@ Twelve sentient legendary relics for Foundry VTT and the dnd5e system, one for e
 
 ![The four forms of a relic](docs/screenshots/forms.webp)
 
-- **A relic for every class**: Barbarian, Bard, Cleric, Druid, Fighter, Monk, Paladin, Ranger, Rogue, Sorcerer, Warlock and Wizard. A relic only works for a bearer of its class. Relics for other classes can be added by add-on modules; [The First Relics: Expanded Classes](https://github.com/Yolgonis/the-first-relics-expanded) adds an Artificer and a Monster Hunter relic.
+- **A relic for every class**: Barbarian, Bard, Cleric, Druid, Fighter, Monk, Paladin, Ranger, Rogue, Sorcerer, Warlock and Wizard. A relic only works for a bearer of its class. Relics for other classes can be added by add-on modules; [The First Relics: Expanded Classes](https://github.com/Yolgonis/the-first-relics-expanded) adds an Artificer, a Monster Hunter and a Necromancer relic.
 - **Affinity**: each relic has its own list of deeds it approves of and deeds it condemns. The GM awards them, and the relic's Affinity moves between 0 and 1000.
 - **Four forms**: Dormant, Awakened at 300 Affinity, Exalted at 750, and a Final Form at 1000 once the relic's hidden requirements are met. Each form brings a larger bonus, more charges, new abilities and new item art.
 - **A personality**: moods, dreams, memories, a voice, a hidden sorrow and a true name the bearer has to earn.
